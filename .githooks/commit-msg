@@ -1,0 +1,11 @@
+#!/bin/sh
+# Refuse any commit that carries assistant attribution.
+if grep -qiE '^\s*(co-authored-by:.*(claude|anthropic)|claude-session:|.*generated with.*claude code)' "$1"; then
+  echo "commit-msg: attribution line found, commit refused" >&2
+  exit 1
+fi
+id="$(git var GIT_AUTHOR_IDENT) $(git var GIT_COMMITTER_IDENT)"
+if echo "$id" | grep -qiE 'claude|anthropic'; then
+  echo "commit-msg: author or committer identity refused" >&2
+  exit 1
+fi

@@ -1,0 +1,11 @@
+reference/
+node_modules/
+.next/
+out/
+.env*
+*.key
+playwright-report/
+test-results/
+.vercel/
+*.tsbuildinfo
+secrets/
