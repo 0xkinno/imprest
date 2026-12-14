@@ -1,0 +1,95 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GNO_VERSION: v1.8.1
+
+jobs:
+  realm:
+    name: realm tests (gno ${{ env.GNO_VERSION }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch gno
+        run: git clone --depth 1 --branch "$GNO_VERSION" https://github.com/gnolang/gno.git "$RUNNER_TEMP/gno"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ runner.temp }}/gno/go.mod
+          cache-dependency-path: ${{ runner.temp }}/gno/go.sum
+
+      - name: Build gno
+        working-directory: ${{ runner.temp }}/gno
+        run: go install ./gnovm/cmd/gno
+
+      - name: Place the realm in the examples workspace
+        run: |
+          MOD=$(sed -n 's/^module = "\(.*\)"$/\1/p' gno/r/imprest/gnomod.toml)
+          DEST="$RUNNER_TEMP/gno/examples/$MOD"
+          mkdir -p "$(dirname "$DEST")"
+          cp -r gno/r/imprest "$DEST"
+          echo "REALM_DIR=$DEST" >> "$GITHUB_ENV"
+
+      - name: gno test
+        working-directory: ${{ env.REALM_DIR }}
+        env:
+          GNOROOT: ${{ runner.temp }}/gno
+        run: gno test -v .
+
+      - name: gno lint
+        working-directory: ${{ env.REALM_DIR }}
+        env:
+          GNOROOT: ${{ runner.temp }}/gno
+        run: gno lint .
+
+  web:
+    name: web (typecheck, build, devices)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_PUBLIC_DEPLOYER: g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5
+      NEXT_PUBLIC_BREAK_OWNER: g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5
+      NEXT_PUBLIC_BREAK_KEY: "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+      - run: npm run check:realm
+      - run: npm run typecheck
+      - run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-screenshots
+          path: |
+            docs/img/devices
+            web/screenshots
+            web/playwright-report
+          retention-days: 14
