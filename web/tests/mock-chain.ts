@@ -59,7 +59,9 @@ function session(card: string) {
 
 export type ChainLog = { broadcasts: number };
 
-export async function mockChain(page: Page, opts: { sessions?: boolean } = {}): Promise<ChainLog> {
+export type Refusal = { type: string; log: string };
+
+export async function mockChain(page: Page, opts: { sessions?: boolean; refuse?: Refusal } = {}): Promise<ChainLog> {
   const log: ChainLog = { broadcasts: 0 };
   const handler = async (route: Route) => {
     const req = route.request();
@@ -82,7 +84,9 @@ export async function mockChain(page: Page, opts: { sessions?: boolean } = {}): 
       result = { response: { ResponseBase: { Data: out === null ? null : b64(out), Error: null, Log: "" }, Height: "1342" } };
     } else if (body.method.startsWith("broadcast_tx")) {
       log.broadcasts++;
-      result = { check_tx: { ResponseBase: {} }, deliver_tx: { ResponseBase: {}, GasUsed: "3100000" }, hash: "q1Ffakehash==", height: "1343" };
+      result = opts.refuse
+        ? { check_tx: { ResponseBase: { Error: { "@type": opts.refuse.type }, Log: opts.refuse.log } }, deliver_tx: { ResponseBase: {} }, hash: "q1Ffakehash==", height: "0" }
+        : { check_tx: { ResponseBase: {} }, deliver_tx: { ResponseBase: {}, GasUsed: "3100000" }, hash: "q1Ffakehash==", height: "1343" };
     } else if (body.method === "status") {
       result = { sync_info: { latest_block_height: "1342" } };
     }

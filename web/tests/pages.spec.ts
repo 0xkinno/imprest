@@ -5,7 +5,7 @@ import { OWNER, mockAdena, mockChain } from "./mock-chain";
 
 // Every page on every device: no sideways scroll, the nav is on screen, and
 // nothing is written to the console as an error. The final screenshots of the
-// normal-motion run go to docs/img/devices for the README.
+// normal-motion run go to docs/img/devices for review (not committed).
 
 const DEVICE_SHOTS = path.join(process.cwd(), "..", "docs", "img", "devices");
 

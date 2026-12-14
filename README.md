@@ -6,7 +6,7 @@
 
 **Petty cash your staff can spend but can never overspend. The money stays in your wallet until they pay.**
 
-![Imprest: the landing page, with a petty cash tin, a receipt spike, a market basket and a staff card](docs/img/banner.png)
+![The Imprest landing page](docs/img/banner.png)
 
 Ngozi runs a catering kitchen, and at six every morning Tunde is at the market buying peppers, meat and gas with cash she counted out the night before. With Imprest, Tunde carries a card on his phone instead of an envelope: it can spend 5 GNOT today, only with the sellers Ngozi listed, and not a coin more. Every payment leaves her wallet at the moment he pays, says what it was for, and is on her evening sheet before he is back in the kitchen.
 
@@ -25,9 +25,9 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 
 | Landing | The owner's sheet |
 |---|---|
-| ![Landing page](docs/img/devices/desktop-1366-landing.png) | ![Owner book with today's sheet](docs/img/devices/desktop-1366-book.png) |
+| ![Landing page](docs/img/screen-landing.png) | ![Owner book with today's sheet](docs/img/screen-book.png) |
 | **A staff card on a phone** | **A refusal on the break page** |
-| ![Staff card on an iPhone 15](docs/img/devices/iphone-15-card.png) | ![Break page](docs/img/devices/desktop-1366-break.png) |
+| ![Staff card on an iPhone 15](docs/img/screen-card.png) | ![Break page](docs/img/screen-break.png) |
 
 ## The problem
 

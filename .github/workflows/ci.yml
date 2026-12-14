@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      shots:
+        description: Retake the README images and print them to the log
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -84,12 +90,20 @@ jobs:
       - name: Playwright
         run: npx playwright test
 
+      - name: README images
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.shots }}
+        run: |
+          SHOTS=1 npx playwright test tests/readme-shots.spec.ts
+          cd ../docs/img
+          for f in banner.png logo.png screen-*.png; do
+            echo "IMG-BEGIN $f"
+            base64 -w 76 "$f"
+            echo "IMG-END $f"
+          done
+
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
-          name: device-screenshots
-          path: |
-            docs/img/devices
-            web/screenshots
-            web/playwright-report
-          retention-days: 14
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7

@@ -10,3 +10,4 @@ test-results/
 *.tsbuildinfo
 secrets/
 screenshots/
+docs/img/devices/
