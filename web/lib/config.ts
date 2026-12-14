@@ -1,0 +1,80 @@
+// Networks and the realm path. One deployer key serves both networks, so the
+// realm path is the same on Onyx and on gnoland-1.
+
+export type NetKey = "onyx" | "mainnet";
+
+export type Net = {
+  key: NetKey;
+  chainId: string;
+  name: string;
+  rpc: string;
+  gnoweb: string;
+};
+
+export const NETS: Record<NetKey, Net> = {
+  onyx: {
+    key: "onyx",
+    chainId: "onyx-1",
+    name: "Onyx testnet",
+    rpc: "https://rpc.onyx.testnets.gno.land:443",
+    gnoweb: "https://onyx.testnets.gno.land",
+  },
+  mainnet: {
+    key: "mainnet",
+    chainId: "gnoland-1",
+    name: "Gno.land mainnet",
+    rpc: "https://rpc.gno.land:443",
+    gnoweb: "https://gno.land",
+  },
+};
+
+/** The deploy account. Set once the realm is deployed; empty means not yet. */
+export const DEPLOYER: string = process.env.NEXT_PUBLIC_DEPLOYER ?? "";
+
+/** Which networks carry a live realm right now. */
+export const LIVE: Record<NetKey, boolean> = {
+  onyx: (process.env.NEXT_PUBLIC_LIVE_ONYX ?? "1") === "1",
+  mainnet: (process.env.NEXT_PUBLIC_LIVE_MAINNET ?? "0") === "1",
+};
+
+export const DEFAULT_NET: NetKey = LIVE.mainnet ? "mainnet" : "onyx";
+
+export function realmPath(deployer = DEPLOYER): string {
+  return `gno.land/r/${deployer || "g1deployer"}/imprest`;
+}
+
+export function isDeployed(): boolean {
+  return /^g1[0-9a-z]{38}$/.test(DEPLOYER);
+}
+
+export function pickNet(v: string | null | undefined): NetKey {
+  return v === "mainnet" || v === "onyx" ? v : DEFAULT_NET;
+}
+
+/** gnoweb URL for a Render path of the realm. */
+export function gnowebURL(net: NetKey, renderPath = ""): string {
+  const base = `${NETS[net].gnoweb}/r/${DEPLOYER || "g1deployer"}/imprest`;
+  return renderPath ? `${base}:${renderPath}` : base;
+}
+
+export function gnowebSource(net: NetKey, file: string): string {
+  return `${NETS[net].gnoweb}/r/${DEPLOYER || "g1deployer"}/imprest$source&file=${file}`;
+}
+
+export function gnowebAddress(net: NetKey, addr: string): string {
+  return `${NETS[net].gnoweb}/u/${addr}`;
+}
+
+/** Gas table (gas units). Measured on Onyx, then 5 percent added on top. */
+export const GAS: Record<string, number> = {
+  OpenBook: 3_000_000,
+  AddSupplier: 3_000_000,
+  RemoveSupplier: 3_000_000,
+  RegisterCard: 4_000_000,
+  RetireCard: 3_000_000,
+  Approve: 6_000_000,
+  Decline: 3_000_000,
+  Pay: 5_000_000,
+  Ask: 4_000_000,
+  addpkg: 40_000_000,
+};

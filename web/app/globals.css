@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Imprest: light navy on grey-paper white.
+   One brand hue (navy), one warm accent (brass), used sparingly:
+   brass marks only rules, seals and the single most important number.
+   ------------------------------------------------------------------ */
+
+@theme {
+  /* paper */
+  --color-paper: #ecebe6;          /* page ground: magazine grey-paper white */
+  --color-paper-raised: #f6f5f1;   /* cards, capsule nav */
+  --color-paper-deep: #e1dfd7;     /* insets, wells, pressed states */
+
+  /* ink-navy (text) and the navy ramp (brand) */
+  --color-ink: #141d31;            /* body text, 14.1:1 on paper */
+  --color-ink-soft: #46516b;       /* secondary text, 6.6:1 on paper */
+  --color-ink-faint: #5f6880;      /* captions, 4.7:1 on paper */
+  --color-navy-50: #eef2f8;
+  --color-navy-100: #dde4ef;
+  --color-navy-200: #bccadf;
+  --color-navy-300: #94a9c9;
+  --color-navy-400: #6d88b2;
+  --color-navy-500: #4c6a98;       /* light navy: illustration, focus (4.6:1) */
+  --color-navy-600: #34507f;       /* primary buttons, links, 6.8:1 on paper */
+  --color-navy-700: #263d65;
+  --color-navy-800: #1b2c4a;
+
+  /* the single warm accent */
+  --color-brass: #b08a3e;          /* rules, seal metal; 2.7:1, never for text */
+  --color-brass-ink: #765720;      /* brass as text, 5.6:1 on paper */
+  --color-brass-wash: #efe5cc;
+
+  /* lines */
+  --color-hairline: #cfccc2;
+  --color-hairline-strong: #b7b3a6;
+
+  /* type (next/font variables are wired in @theme inline below) */
+  --text-display: clamp(2.6rem, 1.2rem + 5.6vw, 6rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.02em;
+
+  /* radii: square capsule, not a pill */
+  --radius-capsule: 14px;
+  --radius-control: 10px;
+  --radius-sheet: 18px;
+
+  /* motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* shadows: soft magazine lift, never a hard offset */
+  --shadow-sheet: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(20 29 49 / 0.06),
+    0 12px 32px -16px rgb(20 29 49 / 0.22);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 2px 6px rgb(20 29 49 / 0.06),
+    0 28px 60px -24px rgb(38 61 101 / 0.38);
+  --shadow-capsule: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 10px 30px -14px rgb(20 29 49 / 0.28);
+
+  /* an extra small breakpoint for 360 to 380px phones */
+  --breakpoint-xs: 23.75rem;
+}
+
+@theme inline {
+  --font-display: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+  /* the glow colour as raw channels so components can vary alpha */
+  --glow-rgb: 52 80 127;      /* navy-600 */
+  --glow-warm-rgb: 176 138 62; /* brass */
+
+  /* paper grain: SVG fractal noise, tinted toward navy, tiled */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.08  0 0 0 0 0.11  0 0 0 0 0.19  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  position: relative;
+  min-height: 100dvh;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--color-paper);
+  /* soft magazine glow: a navy wash top right, a brass breath bottom left */
+  background-image:
+    radial-gradient(70rem 42rem at 88% -12%, rgb(var(--glow-rgb) / 0.13), transparent 62%),
+    radial-gradient(54rem 36rem at -8% 108%, rgb(var(--glow-warm-rgb) / 0.09), transparent 60%);
+  background-repeat: no-repeat;
+}
+
+/* the grain sits over everything, takes no clicks, and never scrolls */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption { text-wrap: pretty; }
+
+::selection { background: var(--color-navy-200); color: var(--color-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--color-navy-500);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* anchors land below the floating capsule */
+:target { scroll-margin-top: 6.5rem; }
+
+/* ------------------------------------------------------------------
+   Small component helpers (kept in CSS where Tailwind would be noisy)
+   ------------------------------------------------------------------ */
+
+/* kicker: mono, tracked, navy */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-navy-600);
+}
+
+/* the brass rule under a heading */
+.brass-rule {
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-brass), rgb(var(--glow-warm-rgb) / 0.2));
+}
+
+/* hairline divider */
+.hairline { border-color: var(--color-hairline); }
+
+/* tilt card: rim glow drawn only on the 1px border ring */
+.tilt-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.tilt-card {
+  transition: box-shadow 420ms var(--ease-out-quint), border-color 420ms var(--ease-out-quint);
+}
+.tilt-card[data-glow="on"] {
+  border-color: var(--color-navy-300);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.8) inset,
+    0 0 0 1px rgb(var(--glow-rgb) / 0.10),
+    0 22px 60px -22px rgb(var(--glow-rgb) / 0.55),
+    0 0 48px -8px rgb(var(--glow-rgb) / 0.22);
+}
+
+/* entrances: plain CSS, so content is visible with no script and lands at
+   once under reduced motion (see the rule at the end of this file) */
+@keyframes rise-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in { animation: rise-in 0.8s var(--ease-out-quint) both; animation-delay: var(--d, 0s); }
+
+@keyframes scene-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.scene-in { animation: scene-in 0.9s var(--ease-out-quint) both; animation-delay: var(--d, 0s); transform-origin: 50% 55%; }
+
+/* hero SVG idle drift: inner groups only, so the layer box never moves */
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -4px, 0) rotate(-0.6deg); }
+}
+.drift { animation: drift 7s var(--ease-out-quint) infinite; transform-box: fill-box; transform-origin: center; }
+.drift-slow { animation-duration: 11s; }
+
+/* ------------------------------------------------------------------
+   Reduced motion: everything lands in its final state, nothing loops
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Windows high contrast: keep borders, drop decoration */
+@media (forced-colors: active) {
+  body::before { display: none; }
+  .tilt-rim { display: none; }
+}

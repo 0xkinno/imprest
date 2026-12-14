@@ -1,0 +1,194 @@
+"use client";
+
+// Small shared pieces: the page frame, buttons, notices, provenance captions,
+// the float bar and the gnoweb link.
+
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import { NETS, type NetKey } from "@/lib/config";
+import { useApp } from "@/lib/app-state";
+import { gnot } from "@/lib/format";
+
+export function Page({ kicker, title, lede, children, wide = false }: { kicker: string; title: ReactNode; lede?: ReactNode; children: ReactNode; wide?: boolean }) {
+  return (
+    <main id="content" className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-5xl"} px-5 pb-24 pt-28 sm:px-8 sm:pt-32`}>
+      <header className="max-w-3xl">
+        <p className="kicker flex items-center gap-2.5">
+          <span aria-hidden className="h-px w-6 bg-brass" />
+          {kicker}
+        </p>
+        <h1 className="mt-4 font-display text-[clamp(2.4rem,1.6rem+3vw,4.2rem)] leading-[1] tracking-[-0.015em] text-ink [&_em]:text-navy-600">{title}</h1>
+        <span aria-hidden className="brass-rule mt-5" />
+        {lede && <div className="mt-5 text-lg leading-relaxed text-ink-soft">{lede}</div>}
+      </header>
+      <div className="mt-10">{children}</div>
+    </main>
+  );
+}
+
+export function Panel({ title, aside, children, className = "" }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-[var(--radius-sheet)] border border-hairline bg-paper-raised/80 p-5 shadow-[var(--shadow-sheet)] sm:p-6 ${className}`}>
+      {(title || aside) && (
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          {title && <h2 className="font-display text-2xl leading-tight text-ink">{title}</h2>}
+          {aside}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+const btnBase =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55";
+
+export function Button({ children, tone = "primary", busy = false, className = "", ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "primary" | "quiet" | "danger"; busy?: boolean }) {
+  const look =
+    tone === "primary"
+      ? "bg-navy-600 text-paper hover:bg-navy-700 shadow-[0_8px_20px_-12px_rgb(var(--glow-rgb)/0.9)]"
+      : tone === "danger"
+        ? "border border-hairline-strong text-ink hover:border-[#8a2c2c] hover:text-[#8a2c2c]"
+        : "border border-hairline-strong text-ink hover:border-ink";
+  return (
+    <button type="button" aria-busy={busy} disabled={busy || rest.disabled} className={`${btnBase} ${look} ${className}`} {...rest}>
+      {busy && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />}
+      {children}
+    </button>
+  );
+}
+
+export function LinkButton({ href, children, tone = "primary", external = false }: { href: string; children: ReactNode; tone?: "primary" | "quiet"; external?: boolean }) {
+  const look = tone === "primary" ? "bg-navy-600 text-paper hover:bg-navy-700" : "border border-hairline-strong text-ink hover:border-ink";
+  return external ? (
+    <a href={href} target="_blank" rel="noreferrer" className={`${btnBase} ${look}`}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} className={`${btnBase} ${look}`}>
+      {children}
+    </Link>
+  );
+}
+
+export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-faint">{label}</span>
+      <div className="mt-1.5">{children}</div>
+      {hint && <span className="mt-1 block text-xs text-ink-faint">{hint}</span>}
+    </label>
+  );
+}
+
+export const inputCls =
+  "w-full min-h-11 rounded-[var(--radius-control)] border border-hairline-strong bg-paper px-3 text-ink placeholder:text-ink-faint/70 focus:border-navy-500 focus:outline-none";
+
+export function Notice({ tone = "info", children }: { tone?: "info" | "ok" | "refused"; children: ReactNode }) {
+  const look =
+    tone === "ok"
+      ? "border-navy-300 bg-navy-50 text-ink"
+      : tone === "refused"
+        ? "border-[#c9a3a3] bg-[#f6ecea] text-[#5c1f1f]"
+        : "border-hairline bg-paper text-ink-soft";
+  return (
+    <div role={tone === "refused" ? "alert" : "status"} className={`rounded-[var(--radius-control)] border px-4 py-3 text-sm leading-relaxed ${look}`}>
+      {children}
+    </div>
+  );
+}
+
+/** A big serif figure with a small mono caption saying where it came from. */
+export function Figure({ value, unit, source }: { value: ReactNode; unit?: string; source: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="flex items-baseline gap-2">
+        <span className="font-display text-5xl leading-none tabular-nums text-ink">{value}</span>
+        {unit && <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-faint">{unit}</span>}
+      </p>
+      <p className="mt-2 font-mono text-[0.68rem] text-ink-faint">{source}</p>
+    </div>
+  );
+}
+
+export function TxLink({ net, hash, height }: { net: NetKey; hash: string; height?: number }) {
+  if (!hash) return null;
+  const hex = (() => {
+    try {
+      return [...atob(hash)].map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+    } catch {
+      return hash;
+    }
+  })();
+  return (
+    <span className="font-mono text-xs text-ink-soft">
+      tx {hex.slice(0, 10)}…{height ? ` · block ${height.toLocaleString("en-US")}` : ""} · {NETS[net].chainId}
+    </span>
+  );
+}
+
+export function GnowebLink({ href, children = "See it on gnoweb" }: { href: string; children?: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-navy-600 underline decoration-navy-200 underline-offset-4 hover:decoration-navy-600">
+      {children}
+      <span aria-hidden>↗</span>
+    </a>
+  );
+}
+
+/** Today's float, drawn in SVG. Glows briefly when it changes. */
+export function FloatBar({ limit, used }: { limit: number; used: number }) {
+  const left = Math.max(0, limit - used);
+  const pct = limit > 0 ? Math.min(1, left / limit) : 0;
+  const [pulse, setPulse] = useState(false);
+  useEffect(() => {
+    setPulse(true);
+    const t = window.setTimeout(() => setPulse(false), 900);
+    return () => window.clearTimeout(t);
+  }, [used]);
+  return (
+    <figure className="m-0">
+      <svg viewBox="0 0 300 18" className="block h-4 w-full" role="img" aria-label={`${gnot(left)} of ${gnot(limit)} GNOT left today`}>
+        <defs>
+          <linearGradient id="float-fill" x1="0" x2="1">
+            <stop offset="0%" stopColor="#5ad1e6" />
+            <stop offset="100%" stopColor="#34507f" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="4" width="300" height="10" rx="5" className="fill-paper-deep" />
+        <rect
+          x="0"
+          y="4"
+          width={Math.max(pct * 300, pct > 0 ? 10 : 0)}
+          height="10"
+          rx="5"
+          fill="url(#float-fill)"
+          style={{ filter: pulse ? "drop-shadow(0 0 6px rgb(90 209 230 / 0.8))" : "none", transition: "filter 600ms" }}
+        />
+      </svg>
+      <figcaption className="mt-2 flex justify-between font-mono text-[0.7rem] text-ink-faint">
+        <span>{gnot(left)} GNOT left today</span>
+        <span>of {gnot(limit)}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function NetPicker() {
+  const { net, setNet } = useApp();
+  return (
+    <div role="group" aria-label="Network" className="inline-flex rounded-[var(--radius-control)] border border-hairline bg-paper p-0.5 font-mono text-[0.72rem]">
+      {(["mainnet", "onyx"] as NetKey[]).map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={net === n}
+          onClick={() => setNet(n)}
+          className={`min-h-8 rounded-[8px] px-3 ${net === n ? "bg-navy-600 text-paper" : "text-ink-soft hover:text-ink"}`}
+        >
+          {NETS[n].chainId}
+        </button>
+      ))}
+    </div>
+  );
+}
