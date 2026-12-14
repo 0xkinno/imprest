@@ -49,7 +49,7 @@ export default function Explore() {
     <Page
       kicker="Two-minute tour"
       title={<>Five stops, <em>all on chain.</em></>}
-      lede={<p>Everything Imprest shows comes from the realm at {realmPath(DEPLOYER)} on {NETS[net].chainId}. Here is where to look.</p>}
+      lede={<p>Everything Imprest shows comes from the realm at <span className="break-all font-mono text-[0.9em]">{realmPath(DEPLOYER)}</span> on {NETS[net].chainId}. Here is where to look.</p>}
     >
       <div className="mb-6">
         <NetPicker />
@@ -77,7 +77,7 @@ export default function Explore() {
       <Panel title="How a card is made" className="mt-8">
         <p className="text-ink-soft">
           The owner signs one transaction with two messages. The first creates a session key on the chain with four fields: the paths it
-          may call (<code className="font-mono text-sm">vm/exec:{realmPath(DEPLOYER)}</code>), a spend limit, a spend period of 86,400
+          may call (<code className="break-all font-mono text-sm">vm/exec:{realmPath(DEPLOYER)}</code>), a spend limit, a spend period of 86,400
           seconds and an end time. The second registers that key&apos;s address as a card in the book. The staff phone signs with the
           session key; the chain runs the call as the owner, so the money leaves the owner&apos;s wallet only when the staff member pays.
         </p>
