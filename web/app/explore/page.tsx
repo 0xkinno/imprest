@@ -1,8 +1,8 @@
 "use client";
 
-import { NETS, DEPLOYER, gnowebSource, gnowebURL, realmPath } from "@/lib/config";
+import { NETS, DEPLOYER, gnowebSource, gnowebURL, isDeployed, realmPath } from "@/lib/config";
 import { useApp } from "@/lib/app-state";
-import { GnowebLink, NetPicker, Page, Panel } from "@/components/ui";
+import { GnowebLink, NetPicker, Notice, Page, Panel } from "@/components/ui";
 
 const SAMPLE_OWNER = process.env.NEXT_PUBLIC_BREAK_OWNER ?? "";
 
@@ -49,11 +49,16 @@ export default function Explore() {
     <Page
       kicker="Two-minute tour"
       title={<>Five stops, <em>all on chain.</em></>}
-      lede={<p>Everything Imprest shows comes from the realm at <span className="break-all font-mono text-[0.9em]">{realmPath(DEPLOYER)}</span> on {NETS[net].chainId}. Here is where to look.</p>}
+      lede={<p>Everything Imprest shows comes from {isDeployed() ? <>the realm at <span className="break-all font-mono text-[0.9em]">{realmPath(DEPLOYER)}</span></> : "its realm"} on {NETS[net].chainId}. Here is where to look.</p>}
     >
       <div className="mb-6">
         <NetPicker />
       </div>
+      {!isDeployed() && (
+        <div className="mb-6">
+          <Notice tone="info">The realm is being deployed. Until then the links below point at gnoweb and the source on GitHub is the reference.</Notice>
+        </div>
+      )}
       <ol className="grid list-none gap-5 p-0 md:grid-cols-2">
         {stops.map((s) => (
           <li key={s.n}>
