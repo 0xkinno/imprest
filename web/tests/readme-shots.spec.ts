@@ -55,7 +55,8 @@ test("a refusal on the break page", async ({ page }, info) => {
   await row.getByRole("button", { name: "Try it" }).click();
   await expect(page.getByText("Today's float is used up").first()).toBeVisible();
   await settle(page);
-  await page.getByText("Today's float is used up").first().scrollIntoViewIfNeeded();
+  await page.getByText("Today's float is used up").first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 220));
+  await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(IMG, "screen-break.png") });
 });
 

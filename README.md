@@ -1,6 +1,6 @@
 # Imprest
 
-[![Live app](https://img.shields.io/badge/live_app-imprest-34507f?style=flat-square)](#product-links)
+[![Live app](https://img.shields.io/badge/live_app-imprest--lyart.vercel.app-34507f?style=flat-square)](https://imprest-lyart.vercel.app)
 [![CI](https://github.com/0xkinno/imprest/actions/workflows/ci.yml/badge.svg)](https://github.com/0xkinno/imprest/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-141d31?style=flat-square)](LICENSE)
 
@@ -14,7 +14,7 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 
 | | |
 |---|---|
-| Live app | goes live with the Onyx deploy |
+| Live app | [imprest-lyart.vercel.app](https://imprest-lyart.vercel.app) |
 | Mainnet realm on gnoweb | follows the Onyx deploy, same key and path |
 | Mainnet realm path | `gno.land/r/<deploy address>/imprest` |
 | Onyx realm | goes live with the Onyx deploy |
