@@ -29,7 +29,7 @@ Each box is ticked the moment it is done, with its evidence after it (`-> eviden
 
 ## Phase 3: first milestone (before 2026-12-16 01:00 UTC)
 - [x] Web: landing, /book (connect, open book, list supplier, issue card), /card/[id] (pay, ask) -> `web/app`
-- [ ] Deployed on Vercel
+- [x] Deployed on Vercel: https://imprest-lyart.vercel.app (project linked to this repo, root `web`, deploys from main)
 - [ ] README in final structure with Onyx links and real screenshots
 - [x] SUBMISSION_DORAHACKS.md ready (links filled at deploy)
 - [ ] BUIDL submitted on DoraHacks
@@ -54,8 +54,8 @@ Each box is ticked the moment it is done, with its evidence after it (`-> eviden
 - [x] DESIGN.md brief followed -> DESIGN.md
 
 ## Phase 6: tests, docs, video
-- [ ] Playwright: 5 screens x normal and reduced motion, all green
-- [ ] CI green (gno test, typecheck, build, Playwright)
+- [x] Playwright: 5 screens x normal and reduced motion, all green (CI run 49402441759, 85 passed)
+- [x] CI green (gno test, typecheck, build, Playwright): run 49402441759
 - [ ] README complete; every number traced to proof.md; banned words clean; five-second test passed
 - [x] evidence.md: ACFE figures checked against the source PDF -> evidence.md#e1
 - [ ] Video recorded, real mainnet payment and refusal on screen
