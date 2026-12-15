@@ -62,8 +62,7 @@ func CardJSON(owner, card address) string {
 	writeCard(&sb, cv.(*Card))
 	sb.WriteString(`,"recent":[`)
 	n := 0
-	b.Payments.ReverseIterate("", "", func(_ string, v any) bool {
-		p := v.(*Payment)
+	newestFirst(b, b.NextPay, func(p *Payment) bool {
 		if p.Card != card {
 			return false
 		}
@@ -102,12 +101,12 @@ func DaySheetJSON(owner address, day string) string {
 	var sb strings.Builder
 	sb.WriteString("[")
 	first := true
-	b.ByDay.Iterate(day+"/", day+"0", func(_ string, v any) bool {
+	eachOnDay(b, day, func(p *Payment) bool {
 		if !first {
 			sb.WriteString(",")
 		}
 		first = false
-		writePayment(&sb, v.(*Payment))
+		writePayment(&sb, p)
 		return false
 	})
 	sb.WriteString("]")

@@ -9,7 +9,7 @@ import { useParams } from "next/navigation";
 import { NETS, gnowebURL, gnowebAddress, isDeployed } from "@/lib/config";
 import { readCard, readSuppliers, type CardView, type Supplier } from "@/lib/chain/imprest";
 import { getSession } from "@/lib/chain/rpc";
-import { cardCall, feeFor, floatOf, loadOrCreateKey, pubToCode, STORAGE_MARGIN, type Float } from "@/lib/card";
+import { cardCall, feeFor, floatOf, loadOrCreateKey, pubToCode, lineDeposit, type Float } from "@/lib/card";
 import type { CardKey } from "@/lib/card/sign";
 import { gnot, isAddress, sha256Hex, short, toUgnot, dateFromUnix } from "@/lib/format";
 import { useApp } from "@/lib/app-state";
@@ -166,7 +166,7 @@ function Spend({ k, owner, float, view, suppliers, onDone }: { k: CardKey; owner
   const recipient = other ? otherAddr.trim() : to;
   const purposeOk = purpose.trim().length >= 3 && purpose.trim().length <= 80;
   const ready = amt !== null && purposeOk && (other ? isAddress(otherAddr) && otherName.trim().length >= 1 : !!sup);
-  const pastFloat = amt !== null && !asking && amt + fee + STORAGE_MARGIN > float.left;
+  const pastFloat = amt !== null && !asking && amt + fee + lineDeposit(net) > float.left;
   const retired = view?.card.retired;
 
   const submit = async () => {
@@ -234,7 +234,7 @@ function Spend({ k, owner, float, view, suppliers, onDone }: { k: CardKey; owner
               aria-describedby="amount-help"
             />
             <span id="amount-help" className="mt-1 block text-xs text-ink-faint">
-              about {gnot(fee)} GNOT of gas comes out of the float too
+              about {gnot(fee)} GNOT of gas and {gnot(lineDeposit(net))} GNOT held for the record line also come out of today&apos;s float
             </span>
           </label>
 

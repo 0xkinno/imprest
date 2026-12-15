@@ -1,1 +1,9 @@
-[]
+[
+  { "title": "Spend more than today's float", "by": "the chain", "reason": "session spend limit would be exceeded", "hash": "9BD115800EB40A25EBF25576AD56101D484D52AA91D270B8D0D3D70EEE7FE2A6", "height": 0 },
+  { "title": "Pay someone not on the list", "by": "the book", "reason": "supplier not on the list", "hash": "623EED4D3C7A285A0D30BBF1614F76756059632F20E9AB0D033CEB02CABEA787", "height": 1877418 },
+  { "title": "Go past a supplier's limit", "by": "the chain", "reason": "session spend limit would be exceeded", "hash": "E72B82A7C8A4C2F5672BF117E31C6684A7752B81461924B0A36CF020E0CE7144", "height": 0 },
+  { "title": "Add yourself as a supplier from the card", "by": "the book", "reason": "a card cannot change the book", "hash": "D3B74F644A8C65AB1F2E4F4A8DAF324173C5A22A103D199358A4E7959537D1F8", "height": 1877420 },
+  { "title": "Use the card outside Imprest", "by": "the chain", "reason": "not permitted by session AllowPaths", "hash": "923DDEE4D816243987B1D3DD94A650B3A3DFC83264F66C416B2519D601E39228", "height": 0 },
+  { "title": "Pay without saying what for", "by": "the book", "reason": "say what it was for", "hash": "1E9B3871324FC2F5D5B33C9DE7E817BF337421FE970F8396F555C4C95959A310", "height": 1877422 },
+  { "title": "Attach a made-up receipt", "by": "the book", "reason": "receipt fingerprint must be 64 hex characters", "hash": "C549241713E2320C0474DA6AD2552B1CD3D671CF94C1108BA877019C0678351E", "height": 1877423 }
+]

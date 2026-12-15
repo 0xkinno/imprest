@@ -143,8 +143,10 @@ func renderBook(owner address, page int) string {
 		return sb.String()
 	}
 	writePaymentTable(&sb, b, func(cb func(p *Payment) bool) {
-		b.Payments.ReverseIterateByOffset((page-1)*pageSize, pageSize, func(_ string, v any) bool {
-			return cb(v.(*Payment))
+		n := 0
+		newestFirst(b, b.NextPay-(page-1)*pageSize, func(p *Payment) bool {
+			n++
+			return cb(p) || n >= pageSize
 		})
 	})
 	pages := (b.NextPay + pageSize - 1) / pageSize
@@ -174,8 +176,7 @@ func renderDay(owner address, day string) string {
 	perCard := map[string]int64{}
 	perSupplier := map[string]int64{}
 	var cardOrder, supplierOrder []string
-	b.ByDay.Iterate(day+"/", day+"0", func(_ string, v any) bool {
-		p := v.(*Payment)
+	eachOnDay(b, day, func(p *Payment) bool {
 		total += p.Amount
 		count++
 		ck, sk := p.Card.String(), p.Supplier.String()
@@ -208,7 +209,7 @@ func renderDay(owner address, day string) string {
 	}
 	sb.WriteString("\n## Lines\n\n")
 	writePaymentTable(&sb, b, func(cb func(p *Payment) bool) {
-		b.ByDay.Iterate(day+"/", day+"0", func(_ string, v any) bool { return cb(v.(*Payment)) })
+		eachOnDay(b, day, cb)
 	})
 	return sb.String()
 }
@@ -237,8 +238,7 @@ func renderCard(owner, card address) string {
 	sb.WriteString("## Latest payments\n\n")
 	writePaymentTable(&sb, b, func(cb func(p *Payment) bool) {
 		n := 0
-		b.Payments.ReverseIterate("", "", func(_ string, v any) bool {
-			p := v.(*Payment)
+		newestFirst(b, b.NextPay, func(p *Payment) bool {
 			if p.Card != card {
 				return false
 			}

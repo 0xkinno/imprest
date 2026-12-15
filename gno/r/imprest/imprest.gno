@@ -97,8 +97,8 @@ type Book struct {
 	Opened    int64
 	Suppliers *avl.Tree // supplier address -> *Supplier
 	Cards     *avl.Tree // card address -> *Card
-	Payments  *avl.Tree // pad(seq) -> *Payment
-	ByDay     *avl.Tree // "YYYY-MM-DD/" + pad(seq) -> *Payment
+	Ledger    *avl.Tree // pad(page) -> *ledgerPage, see ledger.gno
+	Days      *avl.Tree // "YYYY-MM-DD" -> first line of that day
 	Requests  *avl.Tree // pad(id) -> *Request
 	NextPay   int
 	NextReq   int

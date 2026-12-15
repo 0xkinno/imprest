@@ -28,8 +28,8 @@ func OpenBook(cur realm, name string) {
 		Opened:    runtime.ChainHeight(),
 		Suppliers: avl.NewTree(),
 		Cards:     avl.NewTree(),
-		Payments:  avl.NewTree(),
-		ByDay:     avl.NewTree(),
+		Ledger:    avl.NewTree(),
+		Days:      avl.NewTree(),
 		Requests:  avl.NewTree(),
 	})
 	chain.Emit("BookOpened", "owner", owner.String())

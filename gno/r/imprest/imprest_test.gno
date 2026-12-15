@@ -189,7 +189,7 @@ func TestPayMovesMoneyThrough(cur realm, t *testing.T) {
 	uassert.Equal(t, before+2_500_000, balance(mamaT), "supplier is paid in the same call")
 	uassert.Equal(t, realmBefore, balance(realmAddr), "the realm keeps nothing")
 	uassert.Equal(t, 1, b.NextPay)
-	p := b.Payments.Get(pad(1)).(*Payment)
+	p := paymentAt(b, 1)
 	uassert.Equal(t, receipt, p.Receipt, "fingerprint stored in lowercase")
 	uassert.Equal(t, int64(2_500_000), c.Paid)
 	uassert.Equal(t, int64(2_500_000), b.Suppliers.Get(mamaT.String()).(*Supplier).Paid)
@@ -231,7 +231,7 @@ func TestAskApproveDecline(cur realm, t *testing.T) {
 	s := b.Suppliers.Get(gasman.String()).(*Supplier)
 	uassert.Equal(t, int64(5_000_000), s.Cap, "approving can also list the supplier")
 	uassert.Equal(t, int64(4_000_000), s.Paid)
-	p := b.Payments.Get(pad(1)).(*Payment)
+	p := paymentAt(b, 1)
 	uassert.True(t, p.ViaOwner)
 	uassert.Equal(t, 1, p.ReqID)
 
@@ -384,6 +384,40 @@ func TestPaymentPages(cur realm, t *testing.T) {
 	second := Render("book/" + ngozi.String() + "/page/2")
 	uassert.True(t, strings.Contains(second, "Pepper 1 "), second)
 	uassert.True(t, strings.Contains(Render("book/"+ngozi.String()+"/page/zero"), "Page 1 of 2"))
+}
+
+// Lines live in ledger pages of rowsPerPage values. Reads across page edges
+// see every line once, in order, and the day index points at the first.
+func TestLedgerPages(cur realm, t *testing.T) {
+	b := setup(cur, t)
+	c := activeCard(b, cardT)
+	n := 2*rowsPerPage + 5
+	for i := 0; i < n; i++ {
+		testing.SetOriginSend(chain.Coins{{"ugnot", 1_000}})
+		fund(cur, 1_000)
+		pay(cur, b, c, pepper, 1_000, "Line "+itoa(i+1), "")
+	}
+	uassert.Equal(t, 3, b.Ledger.Size())
+	for s := 1; s <= n; s++ {
+		p := paymentAt(b, s)
+		urequire.True(t, p != nil, "line "+itoa(s))
+		uassert.Equal(t, s, p.Seq)
+		uassert.Equal(t, "Line "+itoa(s), p.Purpose)
+	}
+	uassert.True(t, paymentAt(b, 0) == nil)
+	uassert.True(t, paymentAt(b, n+1) == nil)
+	uassert.Equal(t, 1, b.Days.Size())
+	day := paymentAt(b, 1).Day
+	sheet := DaySheetJSON(ngozi, day)
+	uassert.Equal(t, n, strings.Count(sheet, `"seq":`))
+	uassert.True(t, strings.Index(sheet, `"Line 1"`) < strings.Index(sheet, `"Line 37"`), "in order")
+	seen := 0
+	newestFirst(b, b.NextPay, func(p *Payment) bool {
+		uassert.Equal(t, n-seen, p.Seq)
+		seen++
+		return false
+	})
+	uassert.Equal(t, n, seen)
 }
 
 // Pages for an unknown book or card say so instead of failing.

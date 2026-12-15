@@ -74,11 +74,9 @@ func ask(b *Book, c *Card, supplier address, name string, amount int64, purpose 
 
 func record(b *Book, card, supplier address, amount int64, purpose, receipt string, viaOwner bool, reqID int) {
 	b.NextPay++
-	p := &Payment{Seq: b.NextPay, Day: today(), Card: card, Supplier: supplier,
+	appendPayment(b, Payment{Seq: b.NextPay, Day: today(), Card: card, Supplier: supplier,
 		Amount: amount, Purpose: purpose, Receipt: receipt,
-		Height: runtime.ChainHeight(), ViaOwner: viaOwner, ReqID: reqID}
-	b.Payments.Set(pad(p.Seq), p)
-	b.ByDay.Set(p.Day+"/"+pad(p.Seq), p)
+		Height: runtime.ChainHeight(), ViaOwner: viaOwner, ReqID: reqID})
 	b.Paid += amount
 	totalPaid += amount
 	totalCount++

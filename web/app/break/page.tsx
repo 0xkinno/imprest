@@ -15,6 +15,8 @@ import { useApp } from "@/lib/app-state";
 import { Button, Field, FloatBar, GnowebLink, NetPicker, Notice, Page, Panel, TxLink, inputCls } from "@/components/ui";
 import recorded from "@/lib/break-log.json";
 
+const rec = recorded as { title: string; by: string; reason: string; hash: string; height: number }[];
+
 const OWNER = process.env.NEXT_PUBLIC_BREAK_OWNER ?? "";
 const KEY_HEX = process.env.NEXT_PUBLIC_BREAK_KEY ?? "";
 
@@ -224,10 +226,22 @@ export default function BreakPage() {
             </Panel>
             <Panel title="The recorded campaign">
               <p className="text-sm text-ink-soft">
-                {(recorded as unknown[]).length > 0
-                  ? `${(recorded as unknown[]).length} recorded attempts, each with its transaction, are listed in proof.md in the repository.`
+                {rec.length > 0
+                  ? `Run from a headless browser on GitHub Actions on onyx-1, 2026-12-15: ${rec.length} of ${rec.length} refused, ${rec.filter((r) => r.by === "the chain").length} by the chain before any fee. Each one is in proof.md.`
                   : "The recorded attempts, each with its transaction, are listed in proof.md in the repository."}
               </p>
+              {rec.length > 0 && (
+                <ul className="mt-3 divide-y divide-hairline border-y border-hairline text-sm">
+                  {rec.map((r) => (
+                    <li key={r.hash} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                      <span className="text-ink">{r.title}</span>
+                      <span className="font-mono text-[0.7rem] text-ink-faint">
+                        {r.by} · {r.height > 0 ? `block ${r.height.toLocaleString("en-US")}` : "no block, no fee"} · {r.hash.slice(0, 10).toLowerCase()}…
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {first && (
                 <p className="mt-3 font-mono text-[0.7rem] text-ink-faint">
                   listed supplier used for tries: {first.name} · {short(first.addr, 8, 4)} · up to {gnot(first.cap)}

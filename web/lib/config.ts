@@ -9,6 +9,11 @@ export type Net = {
   name: string;
   rpc: string;
   gnoweb: string;
+  /** Storage deposit one payment line holds, in ugnot. The chain counts it
+   * against the card's daily float. Onyx runs the first realm, which kept
+   * each line in two trees (measured 5,606 bytes); mainnet runs the paged
+   * ledger (about 1,000 to 1,200 bytes in gno v1.8.1 filetests). */
+  lineDeposit: number;
 };
 
 export const NETS: Record<NetKey, Net> = {
@@ -18,6 +23,7 @@ export const NETS: Record<NetKey, Net> = {
     name: "Onyx testnet",
     rpc: "https://rpc.onyx.testnets.gno.land:443",
     gnoweb: "https://onyx.testnets.gno.land",
+    lineDeposit: 600_000,
   },
   mainnet: {
     key: "mainnet",
@@ -25,6 +31,7 @@ export const NETS: Record<NetKey, Net> = {
     name: "Gno.land mainnet",
     rpc: "https://rpc.gno.land:443",
     gnoweb: "https://gno.land",
+    lineDeposit: 150_000,
   },
 };
 
