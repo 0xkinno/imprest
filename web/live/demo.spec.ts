@@ -77,7 +77,8 @@ test("public card: real payments, then seven tries to break it", async ({ page }
   const waitUntil = Date.now() + Number(process.env.WAIT_MIN ?? 30) * 60_000;
   for (;;) {
     await page.goto(`/card/${OWNER}`);
-    if (await pay.isVisible({ timeout: 25_000 }).catch(() => false)) break;
+    // isVisible does not wait, so wait for the card to load before deciding
+    if (await pay.waitFor({ state: "visible", timeout: 30_000 }).then(() => true, () => false)) break;
     if (Date.now() > waitUntil) throw new Error("the card is not issued yet");
     await page.waitForTimeout(20_000);
   }

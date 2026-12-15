@@ -39,6 +39,9 @@ jobs:
           PAYMENTS: ${{ inputs.payments }}
           WAIT_MIN: ${{ inputs.wait }}
         run: npx playwright test -c live/live.config.ts
+      - name: Check the book independently from the chain
+        if: always()
+        run: node scripts/verify.mjs --json live/out/verify.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
