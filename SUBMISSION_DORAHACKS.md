@@ -42,7 +42,7 @@ Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views
 - GitHub: https://github.com/0xkinno/imprest
 - Live app: https://imprest-lyart.vercel.app
 - Onyx realm: https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest
-- Demo video: recorded on mainnet, added at the final update
+- Demo video: https://youtu.be/SfTpPGK4_DQ
 
 ## Team
 0xkinno
