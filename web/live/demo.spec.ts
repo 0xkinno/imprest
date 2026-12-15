@@ -87,7 +87,7 @@ test("public card: real payments, then seven tries to break it", async ({ page }
     if (Date.now() > waitUntil) throw new Error("the card is not issued yet");
     await page.waitForTimeout(20_000);
   }
-  const status = page.locator('[role="status"]');
+  const status = page.locator('[role="status"][aria-live]');
   for (let i = 0; i < PAYMENTS; i++) {
     const [amount, purpose] = BUYS[i % BUYS.length];
     label = `pay ${amount} GNOT: ${purpose}`;
