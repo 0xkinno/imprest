@@ -167,8 +167,22 @@ export default function BookPage() {
       )}
 
       {book === undefined && !loadErr && <p className="text-ink-faint">Reading the book…</p>}
-      {book === null && owner === DEMO_OWNER && (
-        <DemoSetup busy={busy} onSetUp={(card) => act("Set up the demo book", () => wallet.setUpDemo(net, { ...DEMO, owner, card: { ...DEMO.card, ...card } }))} />
+      {owner === DEMO_OWNER && (book === null || (book && book.cards.length === 0)) && (
+        <DemoSetup
+          busy={busy}
+          opened={!!book}
+          onSetUp={(card) =>
+            act("Set up the demo book", () =>
+              wallet.setUpDemo(net, {
+                ...DEMO,
+                owner,
+                openBook: book === null,
+                listSupplier: !book?.suppliers.some((x) => x.addr === DEMO.supplier.addr),
+                card: { ...DEMO.card, ...card },
+              }),
+            )
+          }
+        />
       )}
       {book === null && <OpenBook busy={busy} onOpen={(name) => act("Open the book", () => wallet.openBook(net, owner, name))} />}
 
@@ -229,7 +243,7 @@ const DEMO = {
   card: { label: "Public test card", dailyUgnot: 3_000_000, days: 60 },
 };
 
-function DemoSetup({ busy, onSetUp }: { busy: string | null; onSetUp: (card: { addr: string; pub33: Uint8Array }) => void }) {
+function DemoSetup({ busy, opened, onSetUp }: { busy: string | null; opened: boolean; onSetUp: (card: { addr: string; pub33: Uint8Array }) => void }) {
   const [card, setCard] = useState<{ addr: string; pub33: Uint8Array } | null>(null);
   useEffect(() => {
     const hex = DEMO_KEY.match(/^[0-9a-f]{64}$/i) ? DEMO_KEY : "";
@@ -240,7 +254,7 @@ function DemoSetup({ busy, onSetUp }: { busy: string | null; onSetUp: (card: { a
   return (
     <Panel title="Set up the public demo" className="mb-6 max-w-xl">
       <p className="mb-4 text-ink-soft">
-        One signature opens {DEMO.bookName}, lists {DEMO.supplier.name} with a {gnot(DEMO.supplier.capUgnot)} GNOT ceiling, and issues the public
+        One signature {opened ? "finishes your book: it" : `opens ${DEMO.bookName},`} lists {DEMO.supplier.name} with a {gnot(DEMO.supplier.capUgnot)} GNOT ceiling, and issues the public
         card from the break page with a {gnot(DEMO.card.dailyUgnot)} GNOT daily float for {DEMO.card.days} days.
       </p>
       <Button disabled={!card} busy={busy === "Set up the demo book"} onClick={() => card && onSetUp(card)}>

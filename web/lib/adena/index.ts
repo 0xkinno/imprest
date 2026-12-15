@@ -157,6 +157,10 @@ export function setUpDemo(
   o: {
     owner: string;
     bookName: string;
+    /** false when the book is already open */
+    openBook: boolean;
+    /** false when the supplier is already listed */
+    listSupplier: boolean;
     supplier: { addr: string; name: string; capUgnot: number };
     card: { addr: string; pub33: Uint8Array; label: string; dailyUgnot: number; days: number };
   },
@@ -165,8 +169,8 @@ export function setUpDemo(
   return send(
     net,
     [
-      call(o.owner, "OpenBook", [o.bookName]),
-      call(o.owner, "AddSupplier", [o.supplier.addr, o.supplier.name, String(o.supplier.capUgnot)]),
+      ...(o.openBook ? [call(o.owner, "OpenBook", [o.bookName])] : []),
+      ...(o.listSupplier ? [call(o.owner, "AddSupplier", [o.supplier.addr, o.supplier.name, String(o.supplier.capUgnot)])] : []),
       {
         type: "/auth.m_create_session",
         value: {
