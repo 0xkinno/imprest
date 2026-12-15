@@ -22,7 +22,7 @@ Each box is ticked the moment it is done, with its evidence after it (`-> eviden
 
 ## Phase 2: realm
 - [x] imprest.gno, owner.gno, card.gno, money.gno, read.gno, render.gno, checks.gno written -> `gno/r/imprest`
-- [x] Tests: refusals, a full day, card bookkeeping -> `imprest_test.gno`, 12 tests
+- [x] Tests: refusals, a full day, card bookkeeping -> `imprest_test.gno`, 18 tests
 - [x] `gno test` green -> CI job "realm tests"
 - [ ] Deployed to Onyx, approved by GPAS
 - [ ] Full day run on Onyx, hashes in proof.md

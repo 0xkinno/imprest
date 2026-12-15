@@ -208,6 +208,8 @@ Everything the app shows is read straight from the realm, with no server and no 
 | Open requests | `…/imprest:requests/<owner>` |
 | For the web app | `BookJSON`, `SupplierListJSON`, `CardJSON`, `DaySheetJSON`, `RequestsJSON`, `TotalsJSON` |
 
+The gnoweb pages double as a second front end for the owner. Each supplier row has a remove link, each active card a retire link, and each open request has approve, approve and list, and decline links. Every one opens the chain's own signing form with the arguments already filled in, and an approval carries the exact amount to attach. The realm still checks who signs, so the links are safe for anyone to see.
+
 ## The rules
 
 | A card tries to | Refused by |
@@ -256,7 +258,7 @@ Every figure here comes from [proof.md](proof.md), where each line carries its t
 
 ## Tests
 
-- **Realm.** [`imprest_test.gno`](gno/r/imprest/imprest_test.gno) runs a full day end to end, every owner and card refusal, the owner's key posing as a card, calls through another realm, stray transfers, the request flow, and escaping in the JSON and Markdown views. CI runs `gno test` and `gno lint` on gno v1.8.1.
+- **Realm.** [`imprest_test.gno`](gno/r/imprest/imprest_test.gno) runs a full day end to end, every owner and card refusal, the owner's key posing as a card, calls through another realm, stray transfers, the request flow, supplier removal and relisting, the book's size limits, paging, the ready-to-sign owner links on gnoweb, and escaping in the JSON and Markdown views. CI runs `gno test` and `gno lint` on gno v1.8.1.
 - **Web.** Playwright opens every page on an iPhone, a Pixel, an iPad Mini and two desktop sizes, with motion on and with reduced motion, and fails on any console error, any sideways scroll, a hidden nav, or a pay button out of thumb reach. A separate test moves the pointer and scrolls over the 3D hero to prove the headline is never covered.
 - **Signing.** [`scripts/check-signer`](scripts/check-signer) checks that the phone's sign bytes match what a Gno node expects for a session transaction.
 

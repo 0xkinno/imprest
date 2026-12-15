@@ -303,6 +303,98 @@ func TestJSONAndMarkdownEscaping(cur realm, t *testing.T) {
 	_ = b
 }
 
+// The gnoweb pages carry ready-to-sign owner actions with their arguments
+// and, for an approval, the exact amount to attach.
+func TestRenderActionLinks(cur realm, t *testing.T) {
+	b := setup(cur, t)
+	c := activeCard(b, cardT)
+	ask(b, c, gasman, "Gas depot", 4_000_000, "Gas refill")
+
+	home := Render("")
+	uassert.True(t, strings.Contains(home, "$help&func=OpenBook&name="), home)
+	book := Render("book/" + ngozi.String())
+	uassert.True(t, strings.Contains(book, "$help&func=RemoveSupplier&addr="+mamaT.String()), book)
+	uassert.True(t, strings.Contains(book, "$help&func=RetireCard&cardAddr="+cardT.String()), book)
+	uassert.True(t, strings.Contains(book, "$help&func=AddSupplier&addr=&name=&capUgnot="), book)
+	reqs := Render("requests/" + ngozi.String())
+	uassert.True(t, strings.Contains(reqs, "$help&func=Approve&id=1&listSupplier=false&capUgnot=0&.send=4000000ugnot"), reqs)
+	uassert.True(t, strings.Contains(reqs, "$help&func=Approve&id=1&listSupplier=true&capUgnot=4000000&.send=4000000ugnot"), reqs)
+	uassert.True(t, strings.Contains(reqs, "$help&func=Decline&id=1)"), reqs)
+
+	testing.SetRealm(as(ngozi))
+	RetireCard(cross(cur), cardT)
+	uassert.False(t, strings.Contains(Render("book/"+ngozi.String()), "func=RetireCard&cardAddr="+cardT.String()), "a retired card offers no retire link")
+}
+
+// Taking a supplier off the list stops card payments to it; history stays.
+func TestRemoveSupplierStopsPayments(cur realm, t *testing.T) {
+	b := setup(cur, t)
+	c := activeCard(b, cardT)
+	testing.SetOriginSend(chain.Coins{{"ugnot", 300_000}})
+	fund(cur, 300_000)
+	pay(cur, b, c, pepper, 300_000, "Peppers", "")
+
+	testing.SetRealm(as(ngozi))
+	RemoveSupplier(cross(cur), pepper)
+	testing.SetOriginSend(chain.Coins{{"ugnot", 300_000}})
+	uassert.PanicsWithMessage(t, cur, ErrUnlistedSupplier.Error(), func() { pay(cur, b, c, pepper, 300_000, "Peppers", "") })
+	uassert.Equal(t, 1, b.NextPay, "the earlier payment stays in the book")
+	uassert.True(t, strings.Contains(Render("book/"+ngozi.String()), "Peppers"))
+}
+
+// Listing a supplier again changes its name and cap instead of adding a row.
+func TestRelistChangesCap(cur realm, t *testing.T) {
+	b := setup(cur, t)
+	c := activeCard(b, cardT)
+	testing.SetRealm(as(ngozi))
+	AddSupplier(cross(cur), pepper, "Pepper stall, Mile 12", 200_000)
+	uassert.Equal(t, 2, b.Suppliers.Size())
+	testing.SetOriginSend(chain.Coins{{"ugnot", 300_000}})
+	uassert.PanicsWithMessage(t, cur, ErrOverCap.Error(), func() { pay(cur, b, c, pepper, 300_000, "Peppers", "") })
+	uassert.True(t, strings.Contains(SupplierListJSON(ngozi), "Mile 12"))
+}
+
+// A book holds at most maxSuppliers suppliers and maxCards cards.
+func TestBookLimits(cur realm, t *testing.T) {
+	b := setup(cur, t)
+	for i := b.Suppliers.Size(); i < maxSuppliers; i++ {
+		testing.SetRealm(as(ngozi))
+		AddSupplier(cross(cur), testutils.TestAddress("s"+itoa(i)), "Stall "+itoa(i), 1_000)
+	}
+	testing.SetRealm(as(ngozi))
+	uassert.AbortsWithMessage(t, cur, ErrBookFull.Error(), func() { AddSupplier(cross(cur), gasman, "One too many", 1_000) })
+	testing.SetRealm(as(ngozi))
+	AddSupplier(cross(cur), mamaT, "Mama Titi", 2_000_000) // an existing one can still change
+	uassert.Equal(t, maxSuppliers, b.Suppliers.Size())
+}
+
+// Payments page twenty at a time, newest first.
+func TestPaymentPages(cur realm, t *testing.T) {
+	b := setup(cur, t)
+	c := activeCard(b, cardT)
+	for i := 0; i < pageSize+3; i++ {
+		testing.SetOriginSend(chain.Coins{{"ugnot", 1_000}})
+		fund(cur, 1_000)
+		pay(cur, b, c, pepper, 1_000, "Pepper "+itoa(i+1), "")
+	}
+	first := Render("book/" + ngozi.String())
+	uassert.True(t, strings.Contains(first, "Page 1 of 2"), first)
+	uassert.True(t, strings.Contains(first, "Pepper 23"), "newest first")
+	uassert.False(t, strings.Contains(first, "| Pepper 1 |"), "oldest is on page two")
+	second := Render("book/" + ngozi.String() + "/page/2")
+	uassert.True(t, strings.Contains(second, "Pepper 1 "), second)
+	uassert.True(t, strings.Contains(Render("book/"+ngozi.String()+"/page/zero"), "Page 1 of 2"))
+}
+
+// Pages for an unknown book or card say so instead of failing.
+func TestUnknownPages(cur realm, t *testing.T) {
+	setup(cur, t)
+	uassert.True(t, strings.Contains(Render("book/"+stranger.String()), "No book"))
+	uassert.True(t, strings.Contains(Render("card/"+ngozi.String()+"/"+stranger.String()), "No such card"))
+	uassert.True(t, strings.Contains(Render("book/"+ngozi.String()+"/day/2026-01-01"), "Nothing paid on this day"))
+	uassert.True(t, strings.Contains(Render("requests/"+ngozi.String()), "No requests yet"))
+}
+
 func TestGnotFormat(t *testing.T) {
 	uassert.Equal(t, "0 GNOT", gnot(0))
 	uassert.Equal(t, "1 GNOT", gnot(1_000_000))

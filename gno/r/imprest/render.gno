@@ -48,6 +48,20 @@ func base() string {
 
 func link(p string) string { return base() + ":" + p }
 
+// action returns a gnoweb link that opens the signing form for fn with its
+// arguments filled in. args are name, value pairs; send is in ugnot (0 for
+// none). Anyone can open the form; the realm refuses everyone but the owner.
+func action(fn string, send int64, args ...string) string {
+	u := "$help&func=" + fn
+	for i := 0; i+1 < len(args); i += 2 {
+		u += "&" + args[i] + "=" + args[i+1]
+	}
+	if send > 0 {
+		u += "&.send=" + i64toa(send) + "ugnot"
+	}
+	return u
+}
+
 func renderHome() string {
 	var sb strings.Builder
 	sb.WriteString("# Imprest\n\n")
@@ -61,7 +75,8 @@ func renderHome() string {
 	sb.WriteString("## The two locks\n\n")
 	sb.WriteString("- **The chain** checks the card before this code runs: today's spend (network fee included), the end date, and that the call goes to this realm only.\n")
 	sb.WriteString("- **This realm** checks what the chain cannot know: the supplier is on the owner's list, the amount is within that supplier's cap, and the payment says what it was for. A card can never change the book.\n\n")
-	sb.WriteString("[Every rule, and which lock enforces it](" + link("rules") + ") · [Read the source]($source)\n\n")
+	sb.WriteString("[Every rule, and which lock enforces it](" + link("rules") + ") · [Read the source]($source) · [Open a book with your wallet](" + action("OpenBook", 0, "name", "") + ")\n\n")
+	sb.WriteString("Every link that opens a signing form here fills in the call for you. Each call pays a small network fee in GNOT, and a new book or listing also locks a small storage deposit, both shown by your wallet before you sign.\n\n")
 	if books.Size() > 0 {
 		sb.WriteString("## Books\n\n| Book | Owner | Payments | Paid |\n|---|---|---|---|\n")
 		n := 0
@@ -94,10 +109,11 @@ func renderBook(owner address, page int) string {
 	if b.Suppliers.Size() == 0 {
 		sb.WriteString("None listed yet.\n\n")
 	} else {
-		sb.WriteString("| Supplier | Address | Cap per payment | Paid | Payments |\n|---|---|---|---|---|\n")
+		sb.WriteString("| Supplier | Address | Cap per payment | Paid | Payments | Owner |\n|---|---|---|---|---|---|\n")
 		b.Suppliers.Iterate("", "", func(_ string, v any) bool {
 			s := v.(*Supplier)
-			sb.WriteString(ufmt.Sprintf("| %s | `%s` | %s | %s | %d |\n", md(s.Name), short(s.Addr), gnot(s.Cap), gnot(s.Paid), s.Count))
+			sb.WriteString(ufmt.Sprintf("| %s | `%s` | %s | %s | %d | [remove](%s) |\n", md(s.Name), short(s.Addr), gnot(s.Cap), gnot(s.Paid), s.Count,
+				action("RemoveSupplier", 0, "addr", s.Addr.String())))
 			return false
 		})
 		sb.WriteString("\n")
@@ -106,19 +122,21 @@ func renderBook(owner address, page int) string {
 	if b.Cards.Size() == 0 {
 		sb.WriteString("No cards issued yet.\n\n")
 	} else {
-		sb.WriteString("| Card | Holder | State | Paid | Payments |\n|---|---|---|---|---|\n")
+		sb.WriteString("| Card | Holder | State | Paid | Payments | Owner |\n|---|---|---|---|---|---|\n")
 		b.Cards.Iterate("", "", func(_ string, v any) bool {
 			c := v.(*Card)
-			state := "active"
+			state, act := "active", "[retire]("+action("RetireCard", 0, "cardAddr", c.Addr.String())+")"
 			if c.Retired {
-				state = "retired"
+				state, act = "retired", "none"
 			}
-			sb.WriteString(ufmt.Sprintf("| [%s](%s) | %s | %s | %s | %d |\n",
-				short(c.Addr), link("card/"+owner.String()+"/"+c.Addr.String()), md(c.Label), state, gnot(c.Paid), c.Count))
+			sb.WriteString(ufmt.Sprintf("| [%s](%s) | %s | %s | %s | %d | %s |\n",
+				short(c.Addr), link("card/"+owner.String()+"/"+c.Addr.String()), md(c.Label), state, gnot(c.Paid), c.Count, act))
 			return false
 		})
 		sb.WriteString("\n")
 	}
+	sb.WriteString("**Owner tools:** [list a supplier](" + action("AddSupplier", 0, "addr", "", "name", "", "capUgnot", "") + ")" +
+		" · cards are issued from the Imprest website, because a card is a session key that the owner's wallet creates and registers in one transaction.\n\n")
 	sb.WriteString("## Payments\n\n")
 	if b.NextPay == 0 {
 		sb.WriteString("None yet.\n")
@@ -249,7 +267,10 @@ func renderRequests(owner address) string {
 		r := v.(*Request)
 		state := r.Status
 		if r.Status == "open" {
-			state = ufmt.Sprintf("open: [approve]($help&func=Approve&id=%d) · [decline]($help&func=Decline&id=%d)", r.ID, r.ID)
+			id := itoa(r.ID)
+			state = "open: [approve](" + action("Approve", r.Amount, "id", id, "listSupplier", "false", "capUgnot", "0") + ")" +
+				" · [approve and list](" + action("Approve", r.Amount, "id", id, "listSupplier", "true", "capUgnot", i64toa(r.Amount)) + ")" +
+				" · [decline](" + action("Decline", 0, "id", id) + ")"
 		}
 		sb.WriteString(ufmt.Sprintf("| %d | %s | %s `%s` | %s | %s | %s |\n",
 			r.ID, short(r.Card), md(r.Name), short(r.Supplier), gnot(r.Amount), md(r.Purpose), state))
