@@ -5,7 +5,7 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: ".",
   outputDir: "./out",
-  timeout: 50 * 60_000,
+  timeout: (Number(process.env.WAIT_MIN ?? 30) + 25) * 60_000,
   workers: 1,
   reporter: [["list"]],
   use: {
