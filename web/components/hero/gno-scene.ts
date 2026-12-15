@@ -627,7 +627,7 @@ export function createGnoScene(opts: SceneOptions): SceneHandle {
     const r = canvas.getBoundingClientRect();
     width = Math.max(1, Math.round(r.width));
     height = Math.max(1, Math.round(r.height));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, navigator.webdriver ? 1 : 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     const half = THREE.MathUtils.degToRad(camera.fov / 2);

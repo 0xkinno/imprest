@@ -151,6 +151,9 @@ for (const mode of ["no-preference", "reduce"] as const) {
     test.use({ reducedMotion: mode });
 
     test("hero headline and SVG never overlap; no horizontal overflow", async ({ page }, testInfo) => {
+      // The 3D island renders in software on CI runners, so full-page
+      // screenshots of a moving WebGL canvas need more than the default time.
+      test.setTimeout(180_000);
       await page.goto("/");
       await waitForHero(page);
       await settle(page);
