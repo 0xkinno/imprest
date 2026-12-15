@@ -147,6 +147,44 @@ export function issueCard(
   );
 }
 
+/**
+ * Set up a whole demo book in one signature: open the book, list a supplier,
+ * then create the public card's session and register it. Used once by the
+ * site's own operator so the public card on the break page has a book.
+ */
+export function setUpDemo(
+  net: NetKey,
+  o: {
+    owner: string;
+    bookName: string;
+    supplier: { addr: string; name: string; capUgnot: number };
+    card: { addr: string; pub33: Uint8Array; label: string; dailyUgnot: number; days: number };
+  },
+) {
+  const expires = Math.floor(Date.now() / 1000) + o.card.days * 86400;
+  return send(
+    net,
+    [
+      call(o.owner, "OpenBook", [o.bookName]),
+      call(o.owner, "AddSupplier", [o.supplier.addr, o.supplier.name, String(o.supplier.capUgnot)]),
+      {
+        type: "/auth.m_create_session",
+        value: {
+          creator: o.owner,
+          session_key: sessionKey(o.card.pub33),
+          expires_at: String(expires),
+          allow_paths: [`vm/exec:${realmPath()}`],
+          spend_limit: `${o.card.dailyUgnot}ugnot`,
+          spend_period: "86400",
+        },
+      },
+      call(o.owner, "RegisterCard", [o.card.addr, o.card.label]),
+    ],
+    "imprest: set up the demo book",
+    GAS.OpenBook + GAS.AddSupplier + GAS.RegisterCard + 2_000_000,
+  );
+}
+
 /** Retire a card: end the chain session and mark it retired in the book. */
 export function retireCard(net: NetKey, owner: string, cardAddr: string, cardPub33: Uint8Array | null) {
   const msgs: Msg[] = [];

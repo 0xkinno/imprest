@@ -6,7 +6,7 @@ import { readBook, readDay, readRequests, todayUTC, type Book, type Payment, typ
 import { getSession } from "@/lib/chain/rpc";
 import * as wallet from "@/lib/adena";
 import { codeToPub, floatOf, type Float } from "@/lib/card";
-import { addressOfPub } from "@/lib/card/sign";
+import { addressOfPub, keyFromPrivate } from "@/lib/card/sign";
 import { gnot, isAddress, short, toUgnot, dateFromUnix } from "@/lib/format";
 import { useApp } from "@/lib/app-state";
 import { Button, Field, Figures, FloatBar, GnowebLink, Notice, NetPicker, Page, Panel, TxLink, inputCls } from "@/components/ui";
@@ -167,6 +167,9 @@ export default function BookPage() {
       )}
 
       {book === undefined && !loadErr && <p className="text-ink-faint">Reading the book…</p>}
+      {book === null && owner === DEMO_OWNER && (
+        <DemoSetup busy={busy} onSetUp={(card) => act("Set up the demo book", () => wallet.setUpDemo(net, { ...DEMO, owner, card: { ...DEMO.card, ...card } }))} />
+      )}
       {book === null && <OpenBook busy={busy} onOpen={(name) => act("Open the book", () => wallet.openBook(net, owner, name))} />}
 
       {book && (
@@ -212,6 +215,38 @@ export default function BookPage() {
         </div>
       )}
     </Page>
+  );
+}
+
+// The public demo book. Its owner is the site's operator; its card is the one
+// whose key the break page publishes. The supplier is gno.land's well-known
+// public test address, so demo payments go somewhere anyone can look up.
+const DEMO_OWNER = process.env.NEXT_PUBLIC_BREAK_OWNER ?? "";
+const DEMO_KEY = process.env.NEXT_PUBLIC_BREAK_KEY ?? "";
+const DEMO = {
+  bookName: "Kinnoski's Kitchen",
+  supplier: { addr: "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", name: "Mama Bisi, peppers", capUgnot: 500_000 },
+  card: { label: "Public test card", dailyUgnot: 3_000_000, days: 60 },
+};
+
+function DemoSetup({ busy, onSetUp }: { busy: string | null; onSetUp: (card: { addr: string; pub33: Uint8Array }) => void }) {
+  const [card, setCard] = useState<{ addr: string; pub33: Uint8Array } | null>(null);
+  useEffect(() => {
+    const hex = DEMO_KEY.match(/^[0-9a-f]{64}$/i) ? DEMO_KEY : "";
+    if (!hex) return;
+    const priv = Uint8Array.from(hex.match(/../g)!.map((h) => parseInt(h, 16)));
+    void keyFromPrivate(priv).then((k) => setCard({ addr: k.address, pub33: k.pub33 }));
+  }, []);
+  return (
+    <Panel title="Set up the public demo" className="mb-6 max-w-xl">
+      <p className="mb-4 text-ink-soft">
+        One signature opens {DEMO.bookName}, lists {DEMO.supplier.name} with a {gnot(DEMO.supplier.capUgnot)} GNOT ceiling, and issues the public
+        card from the break page with a {gnot(DEMO.card.dailyUgnot)} GNOT daily float for {DEMO.card.days} days.
+      </p>
+      <Button disabled={!card} busy={busy === "Set up the demo book"} onClick={() => card && onSetUp(card)}>
+        Set up the demo in one signature
+      </Button>
+    </Panel>
   );
 }
 
