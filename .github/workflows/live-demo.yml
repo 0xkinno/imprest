@@ -10,6 +10,9 @@ on:
       payments:
         description: How many payments to make before the break tries
         default: "6"
+      wait:
+        description: Minutes to wait for the card to be issued
+        default: "30"
 
 permissions:
   contents: read
@@ -17,7 +20,7 @@ permissions:
 jobs:
   demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: web
@@ -34,6 +37,7 @@ jobs:
         env:
           BASE_URL: https://imprest-lyart.vercel.app
           PAYMENTS: ${{ inputs.payments }}
+          WAIT_MIN: ${{ inputs.wait }}
         run: npx playwright test -c live/live.config.ts
       - uses: actions/upload-artifact@v4
         if: always()

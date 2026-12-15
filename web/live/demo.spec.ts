@@ -72,9 +72,15 @@ test("public card: real payments, then seven tries to break it", async ({ page }
   await page.waitForTimeout(1500);
 
   // Pay the listed supplier from the card.
-  await page.goto(`/card/${OWNER}`);
+  // Wait for the owner to issue the card, if that has not happened yet.
   const pay = page.locator("button[data-pay]");
-  await expect(pay).toBeVisible({ timeout: 60_000 });
+  const waitUntil = Date.now() + Number(process.env.WAIT_MIN ?? 30) * 60_000;
+  for (;;) {
+    await page.goto(`/card/${OWNER}`);
+    if (await pay.isVisible({ timeout: 25_000 }).catch(() => false)) break;
+    if (Date.now() > waitUntil) throw new Error("the card is not issued yet");
+    await page.waitForTimeout(20_000);
+  }
   for (let i = 0; i < PAYMENTS; i++) {
     const [amount, purpose] = BUYS[i % BUYS.length];
     label = `pay ${amount} GNOT: ${purpose}`;
