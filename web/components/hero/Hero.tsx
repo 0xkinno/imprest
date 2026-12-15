@@ -229,9 +229,9 @@ export function Hero() {
                 className="absolute inset-0 h-full w-full"
                 style={{
                   maskImage:
-                    "linear-gradient(to bottom, transparent 0%, #000 12%, #000 90%, transparent 100%), linear-gradient(to right, transparent 0%, #000 6%, #000 92%, transparent 100%)",
+                    "linear-gradient(to bottom, transparent 0%, #000 22%, #000 88%, transparent 100%), linear-gradient(to right, transparent 0%, #000 6%, #000 80%, transparent 100%)",
                   WebkitMaskImage:
-                    "linear-gradient(to bottom, transparent 0%, #000 12%, #000 90%, transparent 100%), linear-gradient(to right, transparent 0%, #000 6%, #000 92%, transparent 100%)",
+                    "linear-gradient(to bottom, transparent 0%, #000 22%, #000 88%, transparent 100%), linear-gradient(to right, transparent 0%, #000 6%, #000 80%, transparent 100%)",
                   maskComposite: "intersect",
                   WebkitMaskComposite: "source-in",
                 }}

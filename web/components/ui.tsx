@@ -60,7 +60,7 @@ export function Seal() {
         <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 4" />
         <circle cx="100" cy="100" r="58" fill="none" stroke="currentColor" strokeWidth="1" />
         <text fill="currentColor" style={{ font: "500 11.5px var(--font-plex-mono)", letterSpacing: "0.32em" }}>
-          <textPath href="#seal-ring" startOffset="0">
+          <textPath href="#seal-ring" startOffset="0" textLength="452" lengthAdjust="spacing">
             PETTY CASH · COUNTED ON GNO.LAND · IMPREST ·
           </textPath>
         </text>
