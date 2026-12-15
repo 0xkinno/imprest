@@ -77,8 +77,13 @@ export async function feeFor(net: NetKey, func: string): Promise<Fee> {
   return { gasWanted, feeUgnot: Math.ceil(gasWanted * price * 1.1) };
 }
 
-/** Upper bound for the storage deposit of one payment line (100 ugnot per byte). */
-export const STORAGE_MARGIN = 120_000;
+/**
+ * The storage deposit one payment line holds, at 100 ugnot per byte. The
+ * chain counts it against the card's daily float, so the card page warns
+ * before a payment the float could not carry. Measured on onyx-1: about
+ * 500,000 to 560,000 ugnot per payment on the deployed realm.
+ */
+export const STORAGE_MARGIN = 600_000;
 
 export type Outcome = { ok: true; tx: Broadcast } | { ok: false; tx?: Broadcast; reason: string };
 
