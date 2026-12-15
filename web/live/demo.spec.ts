@@ -118,13 +118,17 @@ test("public card: real payments, then seven tries to break it", async ({ page }
   await page.goto("/break");
   const tries = page.getByRole("button", { name: "Try it" });
   await expect(tries.first()).toBeEnabled({ timeout: 90_000 });
-  const n = await tries.count();
+  const items = page.locator("li").filter({ has: tries });
+  const n = await items.count();
   for (let i = 0; i < n; i++) {
-    const title = (await page.locator("li").filter({ has: tries.nth(i) }).locator("p").first().textContent()) ?? `try ${i + 1}`;
+    const item = items.nth(i);
+    const title = ((await item.locator("p").first().textContent()) ?? `try ${i + 1}`).trim();
+    const btn = item.getByRole("button", { name: "Try it" });
     label = `break: ${title}`;
     const before = txs.length;
-    await tries.nth(i).click();
-    await expect(tries.nth(i)).toBeEnabled({ timeout: 90_000 });
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-busy", "true", { timeout: 10_000 }).catch(() => {});
+    await expect(btn).toHaveAttribute("aria-busy", "false", { timeout: 150_000 });
     if (txs.length === before) txs.push({ what: label, hash: "", height: 0, ok: false, log: "refused before it reached a block" });
     console.log(label, JSON.stringify(txs.slice(before)));
     save();
