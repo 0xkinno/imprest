@@ -16,8 +16,8 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 |---|---|
 | Live app | [imprest-lyart.vercel.app](https://imprest-lyart.vercel.app) |
 | Mainnet realm on gnoweb | follows the Onyx deploy, same key and path |
-| Mainnet realm path | `gno.land/r/<deploy address>/imprest` |
-| Onyx realm | goes live with the Onyx deploy |
+| Mainnet realm path | `gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest`, the same key and path as Onyx |
+| Onyx realm | [onyx.testnets.gno.land/r/g1t2tz2fpa…/imprest](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest) |
 | Demo video | recorded on mainnet |
 | DoraHacks | Gnome Tavern BUIDL |
 
