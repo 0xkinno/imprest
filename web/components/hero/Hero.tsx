@@ -227,6 +227,14 @@ export function Hero() {
                 role="img"
                 aria-label="A market island on Gno.land: a card flies from the owner's cash tin to the listed stalls and pays; at the stall that is not on the list a fence of light turns it back."
                 className="absolute inset-0 h-full w-full"
+                style={{
+                  maskImage:
+                    "linear-gradient(to bottom, transparent 0%, #000 12%, #000 90%, transparent 100%), linear-gradient(to right, transparent 0%, #000 6%, #000 92%, transparent 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent 0%, #000 12%, #000 90%, transparent 100%), linear-gradient(to right, transparent 0%, #000 6%, #000 92%, transparent 100%)",
+                  maskComposite: "intersect",
+                  WebkitMaskComposite: "source-in",
+                }}
               />
             )}
             {!failed && (

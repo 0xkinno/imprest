@@ -516,9 +516,9 @@ export function createGnoScene(opts: SceneOptions): SceneHandle {
 
   /* islets that float near the island */
   const islets = [
-    { g: islet(rnd, true), base: new THREE.Vector3(-7.2, 0.4, -2.2), ph: 0 },
-    { g: islet(rnd, false), base: new THREE.Vector3(6.9, -0.6, -3.4), ph: 1.7 },
-    { g: islet(rnd, true), base: new THREE.Vector3(4.6, 1.6, -7.5), ph: 3.1 },
+    { g: islet(rnd, true), base: new THREE.Vector3(-6.6, 0.1, -1.6), ph: 0 },
+    { g: islet(rnd, false), base: new THREE.Vector3(6.3, -0.7, -2.6), ph: 1.7 },
+    { g: islet(rnd, true), base: new THREE.Vector3(3.8, 0.3, -6.2), ph: 3.1 },
   ];
   for (const i of islets) {
     i.g.position.copy(i.base);

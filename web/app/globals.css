@@ -339,3 +339,13 @@ p, li, figcaption { text-wrap: pretty; }
   body::before { display: none; }
   .tilt-rim { display: none; }
 }
+
+/* Select boxes: a quiet chevron in place of the browser's own arrow. */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b98a2e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 12px 8px;
+  padding-right: 2.6rem;
+}

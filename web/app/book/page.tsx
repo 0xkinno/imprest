@@ -9,7 +9,7 @@ import { codeToPub, floatOf, type Float } from "@/lib/card";
 import { addressOfPub } from "@/lib/card/sign";
 import { gnot, isAddress, short, toUgnot, dateFromUnix } from "@/lib/format";
 import { useApp } from "@/lib/app-state";
-import { Button, Field, FloatBar, GnowebLink, Notice, NetPicker, Page, Panel, TxLink, inputCls } from "@/components/ui";
+import { Button, Field, Figures, FloatBar, GnowebLink, Notice, NetPicker, Page, Panel, TxLink, inputCls } from "@/components/ui";
 import { DaySheet } from "@/components/DaySheet";
 import { QR } from "@/components/QR";
 
@@ -128,6 +128,17 @@ export default function BookPage() {
           <p>
             {gnot(book.paid)} GNOT paid in {book.payments} payments. {book.open_requests} open request{book.open_requests === 1 ? "" : "s"}.
           </p>
+        ) : undefined
+      }
+      aside={
+        book ? (
+          <Figures
+            items={[
+              { value: gnot(book.paid), label: "GNOT paid" },
+              { value: book.payments, label: "Payments" },
+              { value: book.open_requests, label: "Requests" },
+            ]}
+          />
         ) : undefined
       }
     >

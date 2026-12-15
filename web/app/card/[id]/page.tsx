@@ -272,7 +272,7 @@ function Spend({ k, owner, float, view, suppliers, onDone }: { k: CardKey; owner
                 type="file"
                 accept="image/*"
                 capture="environment"
-                className="block w-full text-sm text-ink-soft file:mr-3 file:min-h-11 file:rounded-[var(--radius-control)] file:border file:border-hairline-strong file:bg-paper file:px-4 file:text-ink"
+                className="block w-full rounded-[var(--radius-control)] border border-dashed border-hairline-strong bg-paper-deep/40 p-1.5 text-sm text-ink-soft file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-[var(--radius-control)] file:border-0 file:bg-ink file:px-4 file:font-medium file:text-paper"
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
                   setReceipt(f ? await sha256Hex(await f.arrayBuffer()) : "");

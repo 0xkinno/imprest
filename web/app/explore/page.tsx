@@ -47,6 +47,7 @@ export default function Explore() {
   ];
   return (
     <Page
+      wide
       kicker="Two-minute tour"
       title={<>Five stops, <em>all on chain.</em></>}
       lede={<p>Everything Imprest shows comes from {isDeployed() ? <>the realm at <span className="break-all font-mono text-[0.9em]">{realmPath(DEPLOYER)}</span></> : "its realm"} on {NETS[net].chainId}. Here is where to look.</p>}
@@ -59,25 +60,38 @@ export default function Explore() {
           <Notice tone="info">The realm is being deployed. Until then the links below point at gnoweb and the source on GitHub is the reference.</Notice>
         </div>
       )}
-      <ol className="grid list-none gap-5 p-0 md:grid-cols-2">
-        {stops.map((s) => (
-          <li key={s.n}>
-            <Panel className="h-full">
-              <p className="kicker">{s.n}</p>
-              <h2 className="mt-3 font-display text-[1.8rem] leading-tight text-ink">{s.title}</h2>
-              <p className="mt-2 text-ink-soft">{s.body}</p>
-              <div className="mt-4">
-                {s.href.startsWith("/") ? (
-                  <a href={s.href} className="text-sm font-medium text-navy-600 underline decoration-navy-200 underline-offset-4">
-                    {s.link}
-                  </a>
-                ) : (
-                  <GnowebLink href={s.href}>{s.link}</GnowebLink>
-                )}
-              </div>
-            </Panel>
-          </li>
-        ))}
+      <ol className="grid list-none gap-5 p-0 md:grid-cols-2 lg:grid-cols-6">
+        {stops.map((s, i) => {
+          const hot = s.href === "/break";
+          return (
+            <li key={s.n} className={i < 3 ? "lg:col-span-2" : "lg:col-span-3"}>
+              <article
+                className={`group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-sheet)] border p-6 shadow-[var(--shadow-sheet)] transition-transform duration-300 hover:-translate-y-0.5 sm:p-7 ${
+                  hot ? "border-ink bg-ink text-paper night:border-night-line night:bg-night-raised" : "border-hairline bg-paper-raised/90 text-ink"
+                }`}
+              >
+                <span
+                  aria-hidden
+                  className={`pointer-events-none absolute -right-2 -top-6 font-display text-[7.5rem] italic leading-none tracking-[-0.06em] ${hot ? "text-paper/10" : "text-brass/15"}`}
+                >
+                  {s.n}
+                </span>
+                <p className={`kicker relative ${hot ? "text-brass" : "text-brass-ink"}`}>Stop {s.n}</p>
+                <h2 className="relative mt-3 font-display text-[1.85rem] leading-[1.05] tracking-[-0.015em]">{s.title}</h2>
+                <p className={`relative mt-3 grow leading-relaxed ${hot ? "text-paper/75" : "text-ink-soft"}`}>{s.body}</p>
+                <div className="relative mt-6 border-t border-dashed border-current/20 pt-4">
+                  {s.href.startsWith("/") ? (
+                    <a href={s.href} className="inline-flex items-center gap-2 text-sm font-medium text-brass underline decoration-brass/40 underline-offset-4">
+                      {s.link} <span aria-hidden>→</span>
+                    </a>
+                  ) : (
+                    <GnowebLink href={s.href}>{s.link}</GnowebLink>
+                  )}
+                </div>
+              </article>
+            </li>
+          );
+        })}
       </ol>
       <Panel title="How a card is made" className="mt-8">
         <p className="text-ink-soft">

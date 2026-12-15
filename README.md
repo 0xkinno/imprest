@@ -34,6 +34,19 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 </tr>
 </table>
 
+## A day with Imprest
+
+| Time | Who | What happens |
+|---|---|---|
+| The night before | Ngozi | Opens her book, lists Mama Bisi for peppers with a 2 GNOT ceiling, and issues Tunde a card worth 5 GNOT a day. One Adena signature. |
+| 06:12 | Tunde | Pays Mama Bisi 1.25 GNOT for two baskets of tatashe. The coins leave Ngozi's wallet and land with Mama Bisi in the same block. |
+| 06:40 | Tunde | Tries to pay the cloth stall, which is not on the list. The book refuses. He files a request instead, with the amount and the reason. |
+| 07:05 | Tunde | Tries to buy more than today's float allows. The chain refuses before any fee is taken. |
+| 09:30 | Ngozi | Sees the request on her book, approves and pays it in one signature, and lists the seller for next time. |
+| 21:00 | Ngozi | Reads the day sheet: every payment, who made it, what it was for, the receipt fingerprint, and the two tries that were stopped. |
+
+Nothing in that day needed cash counted out, a shared password, or trust that the envelope came back full.
+
 ## The problem
 
 Petty cash is where small businesses quietly lose money. The ACFE's *Occupational Fraud 2026: A Report to the Nations* studied 2,402 cases in 143 countries and found:
@@ -55,6 +68,17 @@ A card is a **Gno session key** held on the staff member's phone. Every payment 
 2. **The book's lock.** Imprest's realm then checks Ngozi's own rules: the supplier is on her list, the amount is under that supplier's ceiling, the payment says what it was for, and the caller is a card of this book, never the owner's key in disguise. A card can pay and ask. It can never change the book.
 
 Anything that fails the book's rules can become a **request**: Tunde asks, Ngozi approves and pays in one Adena signature, or declines. The money only moves when a listed supplier is paid, straight from Ngozi's wallet to theirs.
+
+## Why this belongs on Gno.land
+
+A spending limit is only as strong as the thing that enforces it. In most wallets a limit is a promise made by an app, and the key underneath can still do anything. Gno.land v1.8.1 ships session keys in the chain itself: the owner signs once to say "this key may spend this much per day, until this date, on this one realm", and every node checks it before any realm code runs. Imprest builds the second lock on top, in plain Gno, where anyone can read it on gnoweb.
+
+| Approach | Where the money waits | Who can overspend | What the owner sees |
+|---|---|---|---|
+| Cash envelope | In the staff member's pocket, from the night before | Anyone holding the envelope | A paper note, at the end of the day |
+| Shared wallet key | In a wallet every staff member can fully control | Anyone holding the key | The chain history, with no purpose or supplier attached |
+| Owner signs every purchase | In the owner's wallet | No one, but the owner must be awake at six | Everything, at the cost of the owner's morning |
+| **Imprest** | **In the owner's wallet, until the moment a listed supplier is paid** | **No one: the chain stops the float, the book stops the rest** | **Every payment, with its purpose, live** |
 
 ## Explore in 2 minutes
 
@@ -159,6 +183,31 @@ When the owner issues a card, the page sends one Adena request with two messages
 
 The phone then signs its own transactions: standard sign bytes with the **session account's** account number and sequence, and `session_addr` set to the card address. The chain runs the call as the owner, so coins attached to `Pay` come from the owner's wallet. Inside the realm, `runtime.GetSessionInfo()` tells Imprest whether the caller is a card, and which one. The exact source lines are in [evidence.md](evidence.md#e2-gno-session-keys-as-implemented-at-the-mainnet-release-v181).
 
+## The realm
+
+Source: [`gno/r/imprest`](gno/r/imprest). Every callable function takes `cur realm` first and checks its caller.
+
+| Call | Who may call it | What it does |
+|---|---|---|
+| `OpenBook(name)` | the owner | opens a book under the owner's address |
+| `AddSupplier(addr, name, cap)` / `RemoveSupplier(addr)` | the owner | keeps the list of sellers and each one's ceiling |
+| `RegisterCard(card, label)` / `RetireCard(card)` | the owner | issues a card, sent together with the session in one signature, or ends it |
+| `Approve(id, list, cap)` / `Decline(id)` | the owner | answers a request, and can list the seller at the same time |
+| `Pay(supplier, amount, purpose, receipt)` | a card of this book | pays a listed supplier from the owner's wallet |
+| `Ask(supplier, name, amount, purpose)` | a card of this book | files a request the owner can approve |
+
+Everything the app shows is read straight from the realm, with no server and no database in between:
+
+| Read | Path or function |
+|---|---|
+| Home and totals | `gno.land/r/<deploy address>/imprest` |
+| The rules, with the lock behind each one | `…/imprest:rules` |
+| A book, page by page | `…/imprest:book/<owner>` and `…:book/<owner>/page/<n>` |
+| One day's sheet | `…/imprest:book/<owner>/day/<YYYY-MM-DD>` |
+| One card | `…/imprest:card/<owner>/<card>` |
+| Open requests | `…/imprest:requests/<owner>` |
+| For the web app | `BookJSON`, `SupplierListJSON`, `CardJSON`, `DaySheetJSON`, `RequestsJSON`, `TotalsJSON` |
+
 ## The rules
 
 | A card tries to | Refused by |
@@ -188,12 +237,40 @@ Every figure here comes from [proof.md](proof.md), where each line carries its t
 | Supplier addresses paid | none yet | proof.md |
 | Break attempts refused | none yet | proof.md |
 
+## When something goes wrong
+
+| What happens | What it costs | What the owner does |
+|---|---|---|
+| A phone is lost or stolen | At most what is left of today's float, and only to listed suppliers | Retires the card from the book; the session ends on its date anyway |
+| A staff member and a supplier collude | At most one supplier's ceiling per payment, every payment named and on the sheet | Lowers the ceiling or removes the supplier |
+| A seller is not on the list | Nothing: the book refuses, and the card can file a request | Approves, declines, or lists the seller |
+| Someone copies the card code | Nothing: the card code is a public key, and paying needs the private key on the phone | No action needed |
+| The owner forgets to retire a card | Nothing after its end date: the chain stops it | Picks shorter end dates |
+
 ## What Imprest does not do yet
 
 - Money is GNOT, paid to a supplier's g1 address. It is not naira or dollars, and Imprest does not pretend otherwise.
 - The receipt photo stays on the phone; only its SHA-256 fingerprint goes on chain. Imprest proves a receipt existed, not what it says.
 - One book per owner address, up to 64 suppliers, 64 cards and 32 open requests.
 - A card key lives in one phone's browser storage. A lost phone means the owner retires the card and issues a new one.
+
+## Tests
+
+- **Realm.** [`imprest_test.gno`](gno/r/imprest/imprest_test.gno) runs a full day end to end, every owner and card refusal, the owner's key posing as a card, calls through another realm, stray transfers, the request flow, and escaping in the JSON and Markdown views. CI runs `gno test` and `gno lint` on gno v1.8.1.
+- **Web.** Playwright opens every page on an iPhone, a Pixel, an iPad Mini and two desktop sizes, with motion on and with reduced motion, and fails on any console error, any sideways scroll, a hidden nav, or a pay button out of thumb reach. A separate test moves the pointer and scrolls over the 3D hero to prove the headline is never covered.
+- **Signing.** [`scripts/check-signer`](scripts/check-signer) checks that the phone's sign bytes match what a Gno node expects for a session transaction.
+
+## Repository
+
+```
+gno/r/imprest/      the realm: books, cards, suppliers, requests, gnoweb views
+web/app/            pages: landing, book, card, break, explore, deploy
+web/components/     the 3D island hero, ledger UI, capsule nav
+web/lib/            Adena, the card key, session signing, chain reads
+web/tests/          Playwright suites and a stand-in for the Gno RPC
+scripts/            signer checks
+docs/img/           README images, retaken by CI on request
+```
 
 ## Run it yourself
 
@@ -206,7 +283,7 @@ cd "$GNOROOT/examples/gno.land/r/<your address>/imprest" && gno test .
 cd web
 npm ci
 NEXT_PUBLIC_DEPLOYER=<your address> npm run dev
-npx playwright test        # five screens, normal and reduced motion
+npx playwright test        # five devices, normal and reduced motion
 ```
 
 To deploy the realm, open `/deploy` in the app with Adena connected. It uploads `gno/r/imprest` (tests left out) under your own address.

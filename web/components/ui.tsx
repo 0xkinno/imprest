@@ -9,19 +9,85 @@ import { NETS, type NetKey } from "@/lib/config";
 import { useApp } from "@/lib/app-state";
 import { gnot } from "@/lib/format";
 
-export function Page({ kicker, title, lede, children, wide = false }: { kicker: string; title: ReactNode; lede?: ReactNode; children: ReactNode; wide?: boolean }) {
+export function Page({
+  kicker,
+  title,
+  lede,
+  aside,
+  children,
+  wide = false,
+}: {
+  kicker: string;
+  title: ReactNode;
+  lede?: ReactNode;
+  aside?: ReactNode;
+  children: ReactNode;
+  wide?: boolean;
+}) {
   return (
     <main id="content" className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-5xl"} px-5 pb-24 pt-28 sm:px-8 sm:pt-32`}>
-      <header className="rise-in max-w-3xl">
+      <header className="rise-in relative">
         <p className="kicker flex items-center gap-3 border-t-2 border-ink pt-4">
           <span aria-hidden className="size-1.5 rounded-full bg-brass" />
           {kicker}
         </p>
-        <h1 className="mt-5 font-display text-[clamp(2.5rem,1.5rem+3.4vw,4.6rem)] leading-[0.98] tracking-[-0.025em] text-ink [&_em]:italic [&_em]:text-navy-600">{title}</h1>
-        {lede && <div className="mt-5 text-lg leading-relaxed text-ink-soft">{lede}</div>}
+        <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="max-w-3xl">
+            <h1 className="mt-5 font-display text-[clamp(2.5rem,1.5rem+3.4vw,4.6rem)] leading-[0.98] tracking-[-0.025em] text-ink [&_em]:italic [&_em]:text-navy-600">{title}</h1>
+            {lede && <div className="mt-5 text-lg leading-relaxed text-ink-soft">{lede}</div>}
+          </div>
+          {aside ?? <Seal />}
+        </div>
       </header>
       <div className="mt-10">{children}</div>
     </main>
+  );
+}
+
+/** A brass ledger seal, set beside each page's title on wide screens. */
+export function Seal() {
+  return (
+    <div aria-hidden className="pointer-events-none hidden select-none lg:block">
+      <svg viewBox="0 0 200 200" className="size-44 -rotate-12 text-brass-ink opacity-90 xl:size-48">
+        <defs>
+          <path id="seal-ring" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
+          <radialGradient id="seal-fill" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stopColor="var(--color-brass-wash)" />
+            <stop offset="100%" stopColor="var(--color-paper-deep)" />
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="url(#seal-fill)" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 4" />
+        <circle cx="100" cy="100" r="58" fill="none" stroke="currentColor" strokeWidth="1" />
+        <text fill="currentColor" style={{ font: "500 11.5px var(--font-plex-mono)", letterSpacing: "0.32em" }}>
+          <textPath href="#seal-ring" startOffset="0">
+            PETTY CASH · COUNTED ON GNO.LAND · IMPREST ·
+          </textPath>
+        </text>
+        <g transform="translate(100 100)">
+          <rect x="-24" y="-12" width="48" height="30" rx="5" fill="var(--color-navy-700)" />
+          <rect x="-24" y="-12" width="48" height="8" rx="3" fill="var(--color-brass)" />
+          <circle cx="0" cy="6" r="6" fill="var(--color-brass)" />
+          <text y="44" textAnchor="middle" fill="currentColor" style={{ font: "italic 500 15px var(--font-fraunces)" }}>
+            the book
+          </text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/** Big figures for a page header: the few numbers that matter most. */
+export function Figures({ items }: { items: { value: ReactNode; label: string }[] }) {
+  return (
+    <dl className="grid grid-cols-3 gap-0 border-t-2 border-ink lg:min-w-[26rem]">
+      {items.map((it, i) => (
+        <div key={it.label} className={`ledger-line px-4 pb-3 pt-4 ${i > 0 ? "border-l border-hairline" : "pl-0"}`}>
+          <dt className="kicker text-[0.65rem] text-brass-ink">{it.label}</dt>
+          <dd className="m-0 mt-2 font-display text-[2.6rem] leading-none tracking-[-0.03em] text-ink">{it.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -150,24 +216,16 @@ export function FloatBar({ limit, used }: { limit: number; used: number }) {
   }, [used]);
   return (
     <figure className="m-0">
-      <svg viewBox="0 0 300 18" className="block h-4 w-full" role="img" aria-label={`${gnot(left)} of ${gnot(limit)} GNOT left today`}>
-        <defs>
-          <linearGradient id="float-fill" x1="0" x2="1">
-            <stop offset="0%" stopColor="var(--color-brass)" />
-            <stop offset="100%" stopColor="var(--color-navy-500)" />
-          </linearGradient>
-        </defs>
-        <rect x="0" y="4" width="300" height="10" rx="5" className="fill-paper-deep" />
-        <rect
-          x="0"
-          y="4"
-          width={Math.max(pct * 300, pct > 0 ? 10 : 0)}
-          height="10"
-          rx="5"
-          fill="url(#float-fill)"
-          style={{ filter: pulse ? "drop-shadow(0 0 6px rgb(var(--glow-warm-rgb) / 0.8))" : "none", transition: "filter 600ms" }}
+      <div
+        role="img"
+        aria-label={`${gnot(left)} of ${gnot(limit)} GNOT left today`}
+        className="relative h-2.5 w-full overflow-hidden rounded-full bg-paper-deep shadow-[inset_0_1px_2px_rgb(18_26_46/0.12)]"
+      >
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-linear-to-r from-brass to-navy-500 transition-[width,filter] duration-700"
+          style={{ width: `${pct * 100}%`, minWidth: pct > 0 ? 10 : 0, filter: pulse ? "drop-shadow(0 0 6px rgb(var(--glow-warm-rgb) / 0.8))" : "none" }}
         />
-      </svg>
+      </div>
       <figcaption className="mt-2 flex justify-between font-mono text-[0.7rem] text-ink-faint">
         <span>{gnot(left)} GNOT left today</span>
         <span>of {gnot(limit)}</span>

@@ -67,17 +67,17 @@ test("screen 2: the staff card on a phone", async ({ page, browser }, info) => {
     const css = getComputedStyle(document.documentElement);
     const v = (n: string) => css.getPropertyValue(n).trim();
     document.body.innerHTML = `
-      <div style="position:fixed;inset:0;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:72px;padding:0 140px;
+      <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:150px;padding:0 120px;
         background:radial-gradient(900px 600px at 78% 30%, ${v("--color-brass-wash")} 0%, transparent 70%), ${v("--color-paper")};
         font-family:var(--font-plex-sans);color:${v("--color-ink")}">
-        <div>
+        <div style="max-width:720px">
           <div style="font-family:var(--font-plex-mono);font-size:18px;letter-spacing:.18em;text-transform:uppercase;color:${v("--color-brass-ink")};border-top:2px solid ${v("--color-ink")};padding-top:18px;display:inline-block">The staff card</div>
           <h2 style="font-family:var(--font-fraunces);font-weight:500;font-size:92px;line-height:1.02;letter-spacing:-.02em;margin:28px 0 0">
             One tap pays.<br/><em style="color:${v("--color-navy-600")}">The chain counts.</em></h2>
           <p style="font-size:26px;line-height:1.5;color:${v("--color-ink-soft")};max-width:620px;margin:32px 0 0">
             Tunde opens the card on his phone at the market, picks a supplier on the list and pays. The float left for today updates as he goes.</p>
         </div>
-        <div style="display:flex;justify-content:center">
+        <div style="display:flex;justify-content:center;flex:none">
           <div style="width:430px;padding:16px;border-radius:64px;background:linear-gradient(160deg,#1d2945,#0b1222);box-shadow:0 60px 120px -40px rgba(14,26,49,.55),0 0 0 2px rgba(185,138,46,.5)">
             <img src="data:image/png;base64,${src}" style="display:block;width:100%;border-radius:50px"/>
           </div>
@@ -97,7 +97,7 @@ test("screen 3: a refusal on the break page", async ({ page }, info) => {
   await row.getByRole("button", { name: "Try it" }).click();
   await expect(page.getByText("Today's float is used up").first()).toBeVisible();
   await settle(page);
-  await page.getByText("Today's float is used up").first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 260));
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(IMG, "screen-break.png") });
 });
