@@ -15,9 +15,10 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 | | |
 |---|---|
 | Live app | [imprest-lyart.vercel.app](https://imprest-lyart.vercel.app) |
-| Mainnet realm on gnoweb | follows the Onyx deploy, same key and path |
 | Mainnet realm path | `gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest`, the same key and path as Onyx |
 | Onyx realm | [onyx.testnets.gno.land/r/g1t2tz2fpa…/imprest](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest) |
+| Proof of the live run | [proof.md](proof.md): every payment, refusal and request with its transaction |
+| Today's day sheet on gnoweb | [kinnoski's kitchen, 2026-12-15](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/day/2026-12-15) |
 | Demo video | recorded on mainnet |
 | DoraHacks | Gnome Tavern BUIDL |
 
@@ -88,7 +89,7 @@ No wallet needed:
 2. Open the app's **Try to break it** page. A live card is there with its private key published on the page.
 3. Press **Spend more than today's float**. The chain refuses it before any fee is charged, and the page shows the transaction.
 4. Press **Add yourself as a supplier from the card**. This time the book refuses it: a card cannot change the book.
-5. Open the demo book on gnoweb and see today's payments, each with its purpose and receipt fingerprint.
+5. Open the demo book on gnoweb and see today's payments, each with its purpose and receipt fingerprint, and the open request waiting on the owner with its approve and decline links.
 
 With Adena on Onyx (test GNOT from the faucet):
 
@@ -230,14 +231,54 @@ The realm prints this same table at its `:rules` path, with links to the source 
 
 ## Live numbers
 
-Every figure here comes from [proof.md](proof.md), where each line carries its transaction or gnoweb link. The table fills in as payments land on mainnet.
+Every figure here comes from [proof.md](proof.md), where each line carries its transaction hash and block. The card side was driven from a headless browser on GitHub Actions, using the same pages a phone uses, against the live site and the live chain.
 
-| Measure | Value | Read from |
+| Measure | Onyx (onyx-1) | Mainnet | Read from |
+|---|---|---|---|
+| Card payments that landed | **4**, 0.19 GNOT, all to the listed supplier | after the deploy | proof.md, payments |
+| Break attempts refused | **7 of 7**: 3 by the chain before any fee, 4 by the book | after the deploy | proof.md, break attempts |
+| Requests filed for the owner | **1**, waiting on her decision | after the deploy | proof.md, requests |
+| Independent checks that held | **10 of 10** at block 1,877,451 | after the deploy | proof.md, independent check |
+| Storage held per payment line | 5,606 bytes (first realm) | about 1,000 to 1,200 bytes (paged ledger) | FINDINGS F3 |
+| People outside the builder using a card | none yet | none yet | proof.md |
+
+## Check it yourself
+
+You do not have to trust this page, the app, or the realm's own totals. [`web/scripts/verify.mjs`](web/scripts/verify.mjs) is a single file with no dependencies that talks to a Gno node directly, rebuilds the book from its payment rows and checks ten things:
+
+```
+$ node web/scripts/verify.mjs --net onyx
+PASS  V1  every payment row is accounted for in the book total
+PASS  V2  payment numbers run 1, 2, 3 with no gap
+PASS  V3  each card's own total matches its payment rows
+PASS  V4  every card payment went to a listed supplier
+PASS  V5  no card payment is above its supplier's cap
+PASS  V6  every payment says what it was for; receipts are fingerprints only
+PASS  V7  each live card may call this realm and nothing else
+PASS  V8  no card has spent past its chain limit this period
+PASS  V9  the realm holds no money; payments pass straight through
+PASS  V10 every payment row sits in a transaction that made it
+
+  #  block      ugnot  transaction                                                       purpose
+  1  1877230     50000  78671D4619986012DCC118B646D733E3921CB1F8FA3559E77A3E054B8170D6C7  3 baskets of tatashe
+  ...
+10 of 10 checks held at block 1877451.
+```
+
+V10 fetches the block at each row's height, finds the transaction that names this realm and the call, and prints its hash. The hashes match the ones the browser saw when it paid, so a row cannot exist without the payment that made it.
+
+## What one payment costs the chain
+
+A card's daily float pays for three things: the money, the network fee, and the storage deposit the payment line locks (100 ugnot per byte). The deposit turned out to be the largest of the three, so the ledger was rebuilt around it.
+
+| | First realm (Onyx) | Paged ledger (mainnet) |
 |---|---|---|
-| Card payments on mainnet | none yet | proof.md |
-| People outside the builder using a card | none yet | proof.md |
-| Supplier addresses paid | none yet | proof.md |
-| Break attempts refused | none yet | proof.md |
+| How a line is kept | a pointer in two AVL trees, by number and by day | a plain value in a page of 16, plus one index entry per day |
+| Storage per line | 5,606 bytes, about 0.56 GNOT held | about 1,000 to 1,200 bytes, about 0.1 to 0.12 GNOT held |
+| Gas for 11 lines | 7.60M | 4.65M |
+| A 3 GNOT float carries | about 4 payments of 0.05 GNOT | about 15, at the Onyx fee |
+
+Measured with gno v1.8.1 filetests and confirmed on Onyx, where a 0.05 GNOT payment moved the card's session `spend_used` by about 0.6 GNOT. The card page now shows the fee and the deposit next to the amount, per network. Details and method: [FINDINGS F3](FINDINGS.md#f3-the-storage-deposit-counts-against-the-float-and-it-was-the-biggest-cost).
 
 ## When something goes wrong
 
@@ -255,12 +296,15 @@ Every figure here comes from [proof.md](proof.md), where each line carries its t
 - The receipt photo stays on the phone; only its SHA-256 fingerprint goes on chain. Imprest proves a receipt existed, not what it says.
 - One book per owner address, up to 64 suppliers, 64 cards and 32 open requests.
 - A card key lives in one phone's browser storage. A lost phone means the owner retires the card and issues a new one.
+- A card asks for a fixed gas budget (25M on Pay) and pays the fee on that budget. Simulating each payment first would let it ask for what it needs.
+- Onyx runs the first realm, which cannot be changed in place. The paged ledger ships with the mainnet deploy.
 
 ## Tests
 
-- **Realm.** [`imprest_test.gno`](gno/r/imprest/imprest_test.gno) runs a full day end to end, every owner and card refusal, the owner's key posing as a card, calls through another realm, stray transfers, the request flow, supplier removal and relisting, the book's size limits, paging, the ready-to-sign owner links on gnoweb, and escaping in the JSON and Markdown views. CI runs `gno test` and `gno lint` on gno v1.8.1.
+- **Realm.** 19 tests in [`imprest_test.gno`](gno/r/imprest/imprest_test.gno) run a full day end to end, the ledger across page edges, every owner and card refusal, the owner's key posing as a card, calls through another realm, stray transfers, the request flow, supplier removal and relisting, the book's size limits, paging, the ready-to-sign owner links on gnoweb, and escaping in the JSON and Markdown views. CI runs `gno test` and `gno lint` on gno v1.8.1.
 - **Web.** Playwright opens every page on an iPhone, a Pixel, an iPad Mini and two desktop sizes, with motion on and with reduced motion, and fails on any console error, any sideways scroll, a hidden nav, or a pay button out of thumb reach. A separate test moves the pointer and scrolls over the 3D hero to prove the headline is never covered.
 - **Signing.** [`scripts/check-signer`](scripts/check-signer) checks that the phone's sign bytes match what a Gno node expects for a session transaction.
+- **Live.** [`live-demo.yml`](.github/workflows/live-demo.yml) drives the deployed site in headless Chromium with the public card: real payments, the seven break tries and a request, each recorded on video with its transaction log, then runs the independent check. Nothing in that run is mocked.
 
 ## Repository
 
@@ -270,6 +314,8 @@ web/app/            pages: landing, book, card, break, explore, deploy
 web/components/     the 3D island hero, ledger UI, capsule nav
 web/lib/            Adena, the card key, session signing, chain reads
 web/tests/          Playwright suites and a stand-in for the Gno RPC
+web/live/           the live run: real payments and break tries in headless Chromium
+web/scripts/        verify.mjs, the independent book check
 scripts/            signer checks
 docs/img/           README images, retaken by CI on request
 ```
