@@ -1,0 +1,42 @@
+name: live demo
+
+# Drives the live site with the public card: real payments to the listed
+# supplier, then the seven tries from the break page. Records a video and a
+# log of every transaction hash. No wallet is involved.
+
+on:
+  workflow_dispatch:
+    inputs:
+      payments:
+        description: How many payments to make before the break tries
+        default: "6"
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run the demo against the live site
+        env:
+          BASE_URL: https://imprest-lyart.vercel.app
+          PAYMENTS: ${{ inputs.payments }}
+        run: npx playwright test -c live/live.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-demo
+          path: web/live/out
