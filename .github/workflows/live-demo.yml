@@ -2,7 +2,9 @@ name: live demo
 
 # Drives the live site with the public card: real payments to the listed
 # supplier, then the seven tries from the break page. Records a video and a
-# log of every transaction hash. No wallet is involved.
+# log of every transaction hash. No wallet is involved. With capture set, it
+# records the chain reads of a full visit instead, so the visit can be
+# replayed offline.
 
 on:
   workflow_dispatch:
@@ -15,6 +17,10 @@ on:
         default: "30"
       check_only:
         description: Skip the browser run and only check the book from the chain
+        type: boolean
+        default: false
+      capture:
+        description: Instead of paying, record every chain read of a full visit for offline replay
         type: boolean
         default: false
 
@@ -44,7 +50,7 @@ jobs:
           BASE_URL: https://imprest-lyart.vercel.app
           PAYMENTS: ${{ inputs.payments }}
           WAIT_MIN: ${{ inputs.wait }}
-        run: npx playwright test -c live/live.config.ts
+        run: npx playwright test -c live/live.config.ts ${{ inputs.capture && 'capture.spec' || 'demo.spec' }}
       - name: Check the book independently from the chain
         if: always()
         run: mkdir -p live/out && node scripts/verify.mjs --json live/out/verify.json
