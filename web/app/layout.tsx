@@ -1,32 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { AppStateProvider } from "@/lib/app-state";
 import { AppNav } from "@/components/AppNav";
+import { Footer } from "@/components/Footer";
+import { MODE_SCRIPT } from "@/lib/mode-script";
 
-// Display: Instrument Serif. A condensed, high-contrast editorial serif drawn
-// for large sizes; it reads like a magazine cover line, and its single weight
-// forces hierarchy through size and italics instead of bold.
-const display = Instrument_Serif({
-  weight: "400",
+// Display: Fraunces, a soft-serifed old style with an optical size axis. At
+// headline sizes it turns sharp and high contrast; its italic carries the
+// accent words, so hierarchy comes from size and slant, not weight.
+const display = Fraunces({
+  subsets: ["latin"],
   style: ["normal", "italic"],
-  subsets: ["latin"],
+  axes: ["opsz", "SOFT"],
   display: "swap",
-  variable: "--font-instrument-serif",
+  variable: "--font-fraunces",
 });
 
-// Text and UI: Geist. A refined, slightly technical grotesk (variable 100 to
-// 900) with a matching mono for figures, addresses and kickers.
-const sans = Geist({
+// Text and UI: IBM Plex Sans, a grotesk with the even rhythm of a ledger.
+const sans = IBM_Plex_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-geist",
+  variable: "--font-plex-sans",
 });
 
-const mono = Geist_Mono({
+// Figures, addresses, kickers and stamps: IBM Plex Mono.
+const mono = IBM_Plex_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-geist-mono",
+  variable: "--font-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -36,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ecebe6",
+  themeColor: "#f3eee3",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -44,7 +48,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-mode="day" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+      </head>
       <body className="font-sans text-ink antialiased">
         <a
           href="#content"
@@ -55,6 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <AppStateProvider>
           <AppNav />
           {children}
+          <Footer />
         </AppStateProvider>
       </body>
     </html>

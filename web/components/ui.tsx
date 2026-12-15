@@ -12,13 +12,12 @@ import { gnot } from "@/lib/format";
 export function Page({ kicker, title, lede, children, wide = false }: { kicker: string; title: ReactNode; lede?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
     <main id="content" className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-5xl"} px-5 pb-24 pt-28 sm:px-8 sm:pt-32`}>
-      <header className="max-w-3xl">
-        <p className="kicker flex items-center gap-2.5">
-          <span aria-hidden className="h-px w-6 bg-brass" />
+      <header className="rise-in max-w-3xl">
+        <p className="kicker flex items-center gap-3 border-t-2 border-ink pt-4">
+          <span aria-hidden className="size-1.5 rounded-full bg-brass" />
           {kicker}
         </p>
-        <h1 className="mt-4 font-display text-[clamp(2.4rem,1.6rem+3vw,4.2rem)] leading-[1] tracking-[-0.015em] text-ink [&_em]:text-navy-600">{title}</h1>
-        <span aria-hidden className="brass-rule mt-5" />
+        <h1 className="mt-5 font-display text-[clamp(2.5rem,1.5rem+3.4vw,4.6rem)] leading-[0.98] tracking-[-0.025em] text-ink [&_em]:italic [&_em]:text-navy-600">{title}</h1>
         {lede && <div className="mt-5 text-lg leading-relaxed text-ink-soft">{lede}</div>}
       </header>
       <div className="mt-10">{children}</div>
@@ -28,10 +27,10 @@ export function Page({ kicker, title, lede, children, wide = false }: { kicker: 
 
 export function Panel({ title, aside, children, className = "" }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[var(--radius-sheet)] border border-hairline bg-paper-raised/80 p-5 shadow-[var(--shadow-sheet)] sm:p-6 ${className}`}>
+    <section className={`rounded-[var(--radius-sheet)] border border-hairline bg-paper-raised/90 p-5 shadow-[var(--shadow-sheet)] backdrop-blur sm:p-6 ${className}`}>
       {(title || aside) && (
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          {title && <h2 className="font-display text-2xl leading-tight text-ink">{title}</h2>}
+        <div className="ledger-line -mx-5 mb-5 flex flex-wrap items-baseline justify-between gap-2 px-5 pb-3.5 sm:-mx-6 sm:px-6">
+          {title && <h2 className="font-display text-[1.6rem] leading-tight tracking-[-0.01em] text-ink">{title}</h2>}
           {aside}
         </div>
       )}
@@ -41,15 +40,15 @@ export function Panel({ title, aside, children, className = "" }: { title?: Reac
 }
 
 const btnBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4.5 text-[0.9rem] font-medium transition-[background-color,border-color,color,transform] duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55";
 
 export function Button({ children, tone = "primary", busy = false, className = "", ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "primary" | "quiet" | "danger"; busy?: boolean }) {
   const look =
     tone === "primary"
-      ? "bg-navy-600 text-paper hover:bg-navy-700 shadow-[0_8px_20px_-12px_rgb(var(--glow-rgb)/0.9)]"
+      ? "bg-ink text-paper hover:bg-navy-700 shadow-[0_1px_0_rgb(255_255_255/0.14)_inset,0_10px_24px_-14px_rgb(18_26_46/0.9)] night:hover:bg-navy-600"
       : tone === "danger"
-        ? "border border-hairline-strong text-ink hover:border-[#8a2c2c] hover:text-[#8a2c2c]"
-        : "border border-hairline-strong text-ink hover:border-ink";
+        ? "border border-hairline-strong bg-paper-raised/60 text-ink hover:border-refused hover:text-refused"
+        : "border border-hairline-strong bg-paper-raised/60 text-ink hover:border-ink";
   return (
     <button type="button" aria-busy={busy} disabled={busy || rest.disabled} className={`${btnBase} ${look} ${className}`} {...rest}>
       {busy && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />}
@@ -59,7 +58,10 @@ export function Button({ children, tone = "primary", busy = false, className = "
 }
 
 export function LinkButton({ href, children, tone = "primary", external = false }: { href: string; children: ReactNode; tone?: "primary" | "quiet"; external?: boolean }) {
-  const look = tone === "primary" ? "bg-navy-600 text-paper hover:bg-navy-700" : "border border-hairline-strong text-ink hover:border-ink";
+  const look =
+    tone === "primary"
+      ? "bg-ink text-paper hover:bg-navy-700 shadow-[0_1px_0_rgb(255_255_255/0.14)_inset,0_10px_24px_-14px_rgb(18_26_46/0.9)] night:hover:bg-navy-600"
+      : "border border-hairline-strong bg-paper-raised/60 text-ink hover:border-ink";
   return external ? (
     <a href={href} target="_blank" rel="noreferrer" className={`${btnBase} ${look}`}>
       {children}
@@ -82,14 +84,14 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 export const inputCls =
-  "w-full min-h-11 rounded-[var(--radius-control)] border border-hairline-strong bg-paper px-3 text-ink placeholder:text-ink-faint/70 focus:border-navy-500 focus:outline-none";
+  "w-full min-h-11 rounded-[var(--radius-control)] border border-hairline-strong bg-paper px-3 text-ink placeholder:text-ink-faint/70 transition-[border-color,box-shadow] focus:border-navy-500 focus:shadow-[0_0_0_4px_rgb(var(--glow-rgb)/0.14)] focus:outline-none";
 
 export function Notice({ tone = "info", children }: { tone?: "info" | "ok" | "refused"; children: ReactNode }) {
   const look =
     tone === "ok"
       ? "border-navy-300 bg-navy-50 text-ink"
       : tone === "refused"
-        ? "border-[#c9a3a3] bg-[#f6ecea] text-[#5c1f1f]"
+        ? "border-refused/40 bg-refused-wash text-refused"
         : "border-hairline bg-paper text-ink-soft";
   return (
     <div role={tone === "refused" ? "alert" : "status"} className={`rounded-[var(--radius-control)] border px-4 py-3 text-sm leading-relaxed ${look}`}>
@@ -151,8 +153,8 @@ export function FloatBar({ limit, used }: { limit: number; used: number }) {
       <svg viewBox="0 0 300 18" className="block h-4 w-full" role="img" aria-label={`${gnot(left)} of ${gnot(limit)} GNOT left today`}>
         <defs>
           <linearGradient id="float-fill" x1="0" x2="1">
-            <stop offset="0%" stopColor="#5ad1e6" />
-            <stop offset="100%" stopColor="#34507f" />
+            <stop offset="0%" stopColor="var(--color-brass)" />
+            <stop offset="100%" stopColor="var(--color-navy-500)" />
           </linearGradient>
         </defs>
         <rect x="0" y="4" width="300" height="10" rx="5" className="fill-paper-deep" />
@@ -163,7 +165,7 @@ export function FloatBar({ limit, used }: { limit: number; used: number }) {
           height="10"
           rx="5"
           fill="url(#float-fill)"
-          style={{ filter: pulse ? "drop-shadow(0 0 6px rgb(90 209 230 / 0.8))" : "none", transition: "filter 600ms" }}
+          style={{ filter: pulse ? "drop-shadow(0 0 6px rgb(var(--glow-warm-rgb) / 0.8))" : "none", transition: "filter 600ms" }}
         />
       </svg>
       <figcaption className="mt-2 flex justify-between font-mono text-[0.7rem] text-ink-faint">
@@ -184,7 +186,7 @@ export function NetPicker() {
           type="button"
           aria-pressed={net === n}
           onClick={() => setNet(n)}
-          className={`min-h-8 rounded-[8px] px-3 ${net === n ? "bg-navy-600 text-paper" : "text-ink-soft hover:text-ink"}`}
+          className={`min-h-8 rounded-[8px] px-3 ${net === n ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}
         >
           {NETS[n].chainId}
         </button>

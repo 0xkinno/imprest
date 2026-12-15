@@ -456,7 +456,7 @@ function RequestRow({ r, book, busy, onApprove, onDecline }: { r: Request; book:
       </p>
       {!listed && (
         <label className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" checked={list} onChange={(e) => setList(e.target.checked)} className="size-4 accent-[#34507f]" />
+          <input type="checkbox" checked={list} onChange={(e) => setList(e.target.checked)} className="size-4 accent-navy-600" />
           Also add them to the list, up to
           <input className="w-24 rounded-md border border-hairline-strong bg-paper px-2 py-1 text-ink" value={cap} onChange={(e) => setCap(e.target.value)} disabled={!list} />
           GNOT a payment

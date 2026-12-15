@@ -29,7 +29,7 @@ export function LiveTotals() {
   }, [net]);
 
   const src = t ? `read from ${NETS[net].chainId}, block ${t.h.toLocaleString("en-US")}` : err ?? `reading ${NETS[net].chainId}…`;
-  const dash = "–";
+  const dash = "·";
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">

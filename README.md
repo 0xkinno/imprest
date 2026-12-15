@@ -23,11 +23,16 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 
 ## Screens
 
-| Landing | The owner's sheet |
-|---|---|
-| ![Landing page](docs/img/screen-landing.png) | ![Owner book with today's sheet](docs/img/screen-book.png) |
-| **A staff card on a phone** | **A refusal on the break page** |
-| ![Staff card on an iPhone 15](docs/img/screen-card.png) | ![Break page](docs/img/screen-break.png) |
+<table>
+<tr>
+<td width="50%"><img src="docs/img/screen-book.png" alt="The owner's book with today's sheet"><br><sub><b>The owner's book.</b> Suppliers, cards and today's sheet in one place.</sub></td>
+<td width="50%"><img src="docs/img/screen-card.png" alt="A staff card on a phone"><br><sub><b>The staff card.</b> One tap pays a listed supplier from the owner's wallet.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/screen-break.png" alt="A refused payment on the break page"><br><sub><b>Try to break it.</b> A real card, and the chain refusing it.</sub></td>
+<td width="50%"><img src="docs/img/screen-explore.png" alt="Every book on the chain"><br><sub><b>Explore.</b> Every book and payment, read straight from the realm.</sub></td>
+</tr>
+</table>
 
 ## The problem
 

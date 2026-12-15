@@ -43,6 +43,8 @@ export type CapsuleNavProps = {
   wallet?: WalletState;
   /** or render your own (it replaces the built-in control) */
   walletSlot?: ReactNode;
+  /** small controls shown before the wallet on every width (the day/night switch) */
+  tools?: ReactNode;
 };
 
 /** the capsule's height plus its top gap: pad the first section by this */
@@ -116,7 +118,7 @@ export function WalletControl({ wallet, full = false }: { wallet: WalletState; f
   );
 }
 
-export function CapsuleNav({ brand, links, wallet, walletSlot }: CapsuleNavProps) {
+export function CapsuleNav({ brand, links, wallet, walletSlot, tools }: CapsuleNavProps) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const menuId = useId();
@@ -167,7 +169,7 @@ export function CapsuleNav({ brand, links, wallet, walletSlot }: CapsuleNavProps
     >
       <div
         data-scrolled={scrolled}
-        className="pointer-events-auto relative mx-auto flex h-14 w-full max-w-6xl items-center gap-2 rounded-[var(--radius-capsule)] border border-hairline/80 bg-paper-raised/70 pl-3 pr-2 shadow-[var(--shadow-capsule)] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-300 data-[scrolled=true]:bg-paper-raised/90 data-[scrolled=true]:shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_16px_40px_-16px_rgb(20_29_49/0.38)] sm:pl-4"
+        className="pointer-events-auto relative mx-auto flex h-14 w-full max-w-6xl items-center gap-2 rounded-[var(--radius-capsule)] border border-hairline/80 bg-paper-raised/70 pl-3 pr-2 shadow-[var(--shadow-capsule)] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-300 data-[scrolled=true]:bg-paper-raised/90 data-[scrolled=true]:shadow-[var(--shadow-lift)] sm:pl-4"
       >
         <Link href="/" className="flex min-h-10 shrink-0 items-center gap-2 rounded-[var(--radius-control)] pr-1" aria-label="Home">
           {brand}
@@ -219,6 +221,7 @@ export function CapsuleNav({ brand, links, wallet, walletSlot }: CapsuleNavProps
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5">
+          {tools}
           <div className="hidden sm:block">{walletNode}</div>
           <button
             ref={toggle}

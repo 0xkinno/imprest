@@ -18,8 +18,8 @@ export type SectionProps = {
   kicker: string;
   title: ReactNode;
   lede?: ReactNode;
-  /** "paper" sits on the page; "raised" gets a lighter band with hairlines */
-  tone?: "paper" | "raised";
+  /** "paper" sits on the page; "raised" gets a lighter band; "night" is the dark band */
+  tone?: "paper" | "raised" | "night";
   /** head beside the content on lg (editorial split) instead of above it */
   split?: boolean;
   children?: ReactNode;
@@ -65,8 +65,13 @@ export function Section({
     <section
       id={id}
       aria-labelledby={titleId}
-      className={`relative scroll-mt-28 py-20 sm:py-24 lg:py-28 ${
-        tone === "raised" ? "border-y border-hairline bg-paper-raised/60" : ""
+      data-tone={tone}
+      className={`group/section relative scroll-mt-28 py-16 sm:py-20 lg:py-24 ${
+        tone === "raised"
+          ? "border-y border-hairline bg-paper-raised/70"
+          : tone === "night"
+            ? "overflow-hidden bg-night text-moon"
+            : ""
       } ${className}`}
     >
       <div
@@ -80,22 +85,29 @@ export function Section({
           animate={head.animate}
           className={split ? "lg:col-span-4" : "max-w-3xl"}
         >
-          <p className="kicker flex items-center gap-3">
+          <p
+            className={`kicker flex items-center gap-3 border-t-2 pt-4 ${
+              tone === "night" ? "border-moon/80 !text-brass" : "border-ink"
+            }`}
+          >
             {pageNo && (
-              <span className="font-display text-base italic normal-case tracking-normal text-brass-ink">
-                {pageNo}
+              <span className={`font-display text-lg italic normal-case tracking-normal ${tone === "night" ? "text-moon" : "text-brass-ink"}`}>
+                №&thinsp;{pageNo}
               </span>
             )}
             <span>{kicker}</span>
           </p>
           <h2
             id={titleId}
-            className="mt-4 font-display text-[clamp(2.1rem,1.4rem+2.6vw,3.6rem)] leading-[1.02] tracking-[-0.015em] text-ink [&_em]:text-navy-600"
+            className={`mt-5 font-display text-[clamp(2.2rem,1.3rem+3vw,4.1rem)] leading-[0.98] tracking-[-0.025em] [&_em]:italic ${
+              tone === "night" ? "text-moon [&_em]:text-brass" : "text-ink [&_em]:text-navy-600"
+            }`}
           >
             {title}
           </h2>
-          <span aria-hidden className="brass-rule mt-5" />
-          {lede && <div className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">{lede}</div>}
+          {lede && (
+            <div className={`mt-5 max-w-2xl text-lg leading-relaxed ${tone === "night" ? "text-moon-soft" : "text-ink-soft"}`}>{lede}</div>
+          )}
         </motion.header>
 
         {children && (
@@ -103,7 +115,7 @@ export function Section({
             ref={body.ref as Ref<HTMLDivElement>}
             initial={body.initial}
             animate={body.animate}
-            className={split ? "mt-10 min-w-0 lg:col-span-8 lg:mt-0" : "mt-12 min-w-0"}
+            className={split ? "mt-10 min-w-0 lg:col-span-8 lg:mt-0" : "mt-10 min-w-0 sm:mt-12"}
           >
             {children}
           </motion.div>
