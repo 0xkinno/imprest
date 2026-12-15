@@ -20,3 +20,4 @@ A dated log of what was done and what was decided. Times are UTC.
 - **Vercel root directory is `web`.** The committed `web/lib/realm-files.json` lets the deploy page work even when the build cannot see `gno/`.
 - 22:05 Web app live on Vercel at https://imprest-lyart.vercel.app (project linked to this repo, root `web`, deploys from main). CI green: 85 device checks pass on five screens in both motion modes, realm tests and lint pass. README images taken in CI from the real pages (banner, logo, four screens); the four screens use the test fixture book and are retaken against the live Onyx book once the realm is deployed.
 - 22:15 Asked Kinnoski to deploy from https://imprest-lyart.vercel.app/deploy with Adena on Onyx and send the address. Video shot list written for him (kept outside the repo).
+- 2026-12-15 03:15 SUBMISSION_DORAHACKS.md made paste-ready: one gap, G1ADDRESS, for the deploy address; live app links filled; mainnet swap lines at the end.

@@ -1,47 +1,58 @@
 # SUBMISSION_DORAHACKS.md
 
-Copy each field into the DoraHacks BUIDL form for Gnome Tavern. Angle-bracket fields are filled the moment the link exists.
+Paste-ready text for the Gnome Tavern BUIDL on DoraHacks.
+
+One gap only: replace every `G1ADDRESS` with the g1 address of the Adena account that deployed the realm (find and replace, all occurrences). The realm path is the same on Onyx and mainnet, so at the mainnet update only the two opening lines change to the gno.land links shown at the end of this file.
 
 ## BUIDL name
 Imprest
 
 ## Logo
-`docs/img/logo.png` (the cash tin mark from the site's navbar)
+`docs/img/logo.png` in the repo (the cash tin mark from the site's navbar), 512 x 512.
 
 ## One-line intro
 Petty cash your staff can spend but can never overspend. The money stays in your wallet until they pay.
 
-## Details (markdown; the first two lines must stay first)
+## Details (markdown)
 
 ```
-Mainnet deployment link: <https://gno.land/r/<deployer>/imprest>
-Mainnet realm or package path: <gno.land/r/<deployer>/imprest>
-
-Until the mainnet deploy is approved, the live realm is on Onyx:
-Onyx deployment link: <https://onyx.testnets.gno.land/r/<deployer>/imprest>
-Onyx realm path: <gno.land/r/<deployer>/imprest> (mainnet follows with the same key and the same path)
+Deployment link (Onyx): https://onyx.testnets.gno.land/r/G1ADDRESS/imprest
+Realm path: gno.land/r/G1ADDRESS/imprest (mainnet follows from the same key, at the same path)
 
 ## What it is
-Imprest gives each member of staff a card with a daily float. A card is a Gno session key: the chain itself caps what it can spend per day (fees included), ends it on a set date, and lets it call only the Imprest realm. On top, the realm only pays the owner's listed suppliers, each under its own ceiling, and every payment says what it was for and carries a receipt fingerprint. Anything outside those rules becomes a request the owner approves or declines in one signature. The money never leaves the owner's wallet until a supplier is paid.
+Imprest gives each member of staff a card with a daily float. A card is a Gno session key: the chain itself caps what it can spend per day (fees included), ends it on a set date, and lets it call only the Imprest realm. On top, the realm pays only the owner's listed suppliers, each under its own ceiling, and every payment says what it was for and carries a receipt fingerprint. Anything outside those rules becomes a request the owner approves or declines in one signature. The money never leaves the owner's wallet until a supplier is paid.
 
 ## Who it is for
-Small businesses that hand out petty cash every morning and count it every night. Staff need no wallet and no GNOT: they open a link on their phone.
+Small businesses that hand out petty cash every morning and count it every night. The ACFE's 2026 Report to the Nations found that organisations with fewer than 100 employees had the highest median fraud loss, USD 126,000 per case, and that theft of cash on hand and expense reimbursement schemes are far more common there than in larger organisations. Staff need no wallet and no GNOT: they open a link on their phone.
 
 ## Try it in two minutes
-1. Open the break page: <app>/break. The card's key is published. Press "Spend more than today's float" and watch the chain refuse it, with its transaction.
-2. Open a live book on gnoweb: <gnoweb book link>.
-3. With Adena on Onyx: open <app>/book, open a book, list a supplier, issue yourself a card and pay from your phone.
+1. Open the break page: https://imprest-lyart.vercel.app/break. The card's key is published on the page. Press "Spend more than today's float" and watch the chain refuse it, with its transaction.
+2. Read the realm's own rules on gnoweb: https://onyx.testnets.gno.land/r/G1ADDRESS/imprest:rules
+3. With Adena on Onyx: open https://imprest-lyart.vercel.app/book, open a book, list a supplier, issue yourself a card and pay from your phone.
+
+## How the two locks work
+- The chain's lock: MsgCreateSession sets AllowPaths to this realm only, SpendLimit per SpendPeriod of one day, and ExpiresAt. Gno checks these before Imprest runs, and an over-limit payment is refused before any fee is charged.
+- The book's lock: the realm reads runtime.GetSessionInfo() to know which card is signing, then checks the supplier list, the supplier's ceiling and the purpose. A card can pay and ask; it can never change the book.
 
 ## Built with
-Gno session keys (MsgCreateSession with AllowPaths, SpendLimit, SpendPeriod and ExpiresAt; runtime.GetSessionInfo() in the realm), gnoweb Render views, Adena, Next.js on Vercel.
+Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views, Adena, Next.js on Vercel. Realm tests and Playwright checks on five screen sizes run in CI.
 ```
 
 ## Links
 - GitHub: https://github.com/0xkinno/imprest
-- Live app: <vercel URL>
-- Demo video: <video URL>
-- Onyx realm: <gnoweb URL>
-- Mainnet realm: <gnoweb URL>
+- Live app: https://imprest-lyart.vercel.app
+- Onyx realm: https://onyx.testnets.gno.land/r/G1ADDRESS/imprest
+- Demo video: recorded on mainnet, added at the final update
 
 ## Team
 0xkinno
+
+## At the mainnet update (before 2026-12-18 01:00 UTC)
+Replace the two opening lines of Details with:
+
+```
+Mainnet deployment link: https://gno.land/r/G1ADDRESS/imprest
+Mainnet realm or package path: gno.land/r/G1ADDRESS/imprest
+```
+
+and add the Onyx link as a third line.
