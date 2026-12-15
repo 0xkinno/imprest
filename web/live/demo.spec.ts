@@ -114,6 +114,26 @@ test("public card: real payments, then seven tries to break it", async ({ page }
     await page.waitForTimeout(2500);
   }
 
+  // A seller who is not on the list: the card cannot pay, so it asks the owner.
+  {
+    label = "ask the owner: unlisted seller";
+    const before = txs.length;
+    await page.getByPlaceholder("0.00").fill("0.2");
+    await page.locator("select").first().selectOption("__other__");
+    await page.getByPlaceholder("g1…").fill(OWNER);
+    await page.getByPlaceholder("Gas refill, Oshodi").fill("Gas refill, Oshodi");
+    await page.getByPlaceholder("2 baskets of tatashe").fill("cooking gas, 12.5 kg refill");
+    await expect(pay).toHaveText(/Ask the owner/);
+    await pay.click();
+    await expect(pay).toHaveAttribute("aria-busy", "true", { timeout: 10_000 }).catch(() => {});
+    await expect(pay).toHaveAttribute("aria-busy", "false", { timeout: 150_000 });
+    const said = ((await status.textContent()) ?? "").trim();
+    console.log(`${label} -> ${said}`, JSON.stringify(txs.slice(before)));
+    await page.screenshot({ path: "live/out/ask.png" });
+    save();
+    await page.waitForTimeout(2500);
+  }
+
   // Then try to break it, in public.
   await page.goto("/break");
   const tries = page.getByRole("button", { name: "Try it" });
