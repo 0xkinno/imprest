@@ -338,7 +338,7 @@ To deploy the realm, open `/deploy` in the app with Adena connected. It uploads 
 
 ## Tracking
 
-[TASK.md](TASK.md) · [progress.md](progress.md) · [milestone.md](milestone.md) · [proof.md](proof.md) · [evidence.md](evidence.md) · [FINDINGS.md](FINDINGS.md) · [DESIGN.md](DESIGN.md)
+[progress.md](progress.md) · [milestone.md](milestone.md) · [proof.md](proof.md) · [evidence.md](evidence.md) · [FINDINGS.md](FINDINGS.md) · [DESIGN.md](DESIGN.md)
 
 ## Licence
 

@@ -8,7 +8,7 @@ A dated log of what was done and what was decided. Times are UTC.
 - 21:26 Realm pushed, written in current Gno (`chain`, `chain/runtime`, `chain/banker`, `cur realm` first in every callable function). 12 tests pass; lint clean.
 - Phone signer written in TypeScript and verified offline by tm2's own Go types (FINDINGS.md F1).
 - 21:45 Web app pushed: landing, owner book, phone card, break page, tour and deploy page. Typecheck and production build pass. CI added: gno v1.8.1 tests and lint, typecheck, build, Playwright on Chromium on five screens.
-- 21:50 evidence.md (ACFE 2026 figures checked against the PDF), FINDINGS.md, DESIGN.md, BEAT.md, JUDGE_TASTE.md, LICENSE.
+- 21:50 evidence.md (ACFE 2026 figures checked against the PDF), FINDINGS.md, DESIGN.md, LICENSE.
 
 ### Decisions
 
