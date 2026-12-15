@@ -252,10 +252,11 @@ function DemoSetup({ busy, opened, onSetUp }: { busy: string | null; opened: boo
     void keyFromPrivate(priv).then((k) => setCard({ addr: k.address, pub33: k.pub33 }));
   }, []);
   return (
-    <Panel title="Set up the public demo" className="mb-6 max-w-xl">
+    <Panel title="One signature finishes the demo" className="mb-8 max-w-2xl ring-2 ring-brass/60">
       <p className="mb-4 text-ink-soft">
         One signature {opened ? "finishes your book: it" : `opens ${DEMO.bookName},`} lists {DEMO.supplier.name} with a {gnot(DEMO.supplier.capUgnot)} GNOT ceiling, and issues the public
-        card from the break page with a {gnot(DEMO.card.dailyUgnot)} GNOT daily float for {DEMO.card.days} days.
+        card from the break page with a {gnot(DEMO.card.dailyUgnot)} GNOT daily float for {DEMO.card.days} days. Only the book&apos;s
+        own wallet can do these three things, so they come in one approval. Everything after it runs without your wallet.
       </p>
       <Button disabled={!card} busy={busy === "Set up the demo book"} onClick={() => card && onSetUp(card)}>
         Set up the demo in one signature

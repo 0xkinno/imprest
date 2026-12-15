@@ -76,7 +76,10 @@ export function unquoteGo(out: string): string {
 export async function qevalJSON<T>(net: NetKey, pkg: string, expr: string): Promise<{ value: T; height: number }> {
   const a = await abciQuery(net, "vm/qeval", `${pkg}.${expr}`);
   if (a.error) throw new Error(a.error);
-  return { value: JSON.parse(unquoteGo(a.data)) as T, height: a.height };
+  // A query at height 0 means "latest", and some nodes answer with 0 too.
+  // Ask for the latest block so the page can say which block it read.
+  const height = a.height > 0 ? a.height : await latestHeight(net).catch(() => 0);
+  return { value: JSON.parse(unquoteGo(a.data)) as T, height };
 }
 
 export async function qrender(net: NetKey, pkg: string, path: string): Promise<string> {
