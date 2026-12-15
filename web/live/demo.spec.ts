@@ -30,6 +30,11 @@ function watch(page: Page) {
   });
 }
 
+function save(extra: Record<string, unknown> = {}) {
+  mkdirSync("live/out", { recursive: true });
+  writeFileSync("live/out/demo-log.json", JSON.stringify({ at: new Date().toISOString(), owner: OWNER, txs, ...extra }, null, 2));
+}
+
 const BUYS = [
   ["0.05", "3 baskets of tatashe"],
   ["0.04", "2 kg of scotch bonnet"],
@@ -82,17 +87,30 @@ test("public card: real payments, then seven tries to break it", async ({ page }
     if (Date.now() > waitUntil) throw new Error("the card is not issued yet");
     await page.waitForTimeout(20_000);
   }
+  const status = page.locator('[role="status"]');
   for (let i = 0; i < PAYMENTS; i++) {
     const [amount, purpose] = BUYS[i % BUYS.length];
     label = `pay ${amount} GNOT: ${purpose}`;
+    const before = txs.length;
     await page.getByPlaceholder("0.00").fill(amount);
     const select = page.locator("select").first();
     const first = await select.locator("option").nth(1).getAttribute("value");
     await select.selectOption(first ?? "");
     await page.getByPlaceholder("2 baskets of tatashe").fill(purpose);
+    await expect(pay).toBeEnabled();
     await pay.click();
-    await expect(page.getByText(/Paid .* GNOT\.|refused|went wrong|not/i).first()).toBeVisible({ timeout: 90_000 });
-    await expect(pay).toBeEnabled({ timeout: 90_000 });
+    // the page answers in its status line: paid, refused, or a network error
+    await expect(pay).toHaveAttribute("aria-busy", "true", { timeout: 10_000 }).catch(() => {});
+    await expect(pay).toHaveAttribute("aria-busy", "false", { timeout: 150_000 });
+    await expect(status).toBeVisible({ timeout: 10_000 });
+    const said = ((await status.textContent()) ?? "").trim();
+    console.log(`#${i + 1} ${label} -> ${said}`, JSON.stringify(txs.slice(before)));
+    await page.screenshot({ path: `live/out/pay-${i + 1}.png` });
+    save();
+    if (!/^Paid /.test(said)) {
+      // a refusal here means something is wrong with the setup; stop and keep the evidence
+      throw new Error(`payment ${i + 1} was not made: ${said}`);
+    }
     await page.waitForTimeout(2500);
   }
 
@@ -108,11 +126,12 @@ test("public card: real payments, then seven tries to break it", async ({ page }
     await tries.nth(i).click();
     await expect(tries.nth(i)).toBeEnabled({ timeout: 90_000 });
     if (txs.length === before) txs.push({ what: label, hash: "", height: 0, ok: false, log: "refused before it reached a block" });
+    console.log(label, JSON.stringify(txs.slice(before)));
+    save();
     await page.waitForTimeout(2000);
   }
   const log = await page.evaluate(() => localStorage.getItem("imprest:break") ?? "[]");
 
-  mkdirSync("live/out", { recursive: true });
-  writeFileSync("live/out/demo-log.json", JSON.stringify({ at: new Date().toISOString(), owner: OWNER, txs, breakLog: JSON.parse(log) }, null, 2));
+  save({ breakLog: JSON.parse(log) });
   console.log(JSON.stringify(txs, null, 2));
 });
