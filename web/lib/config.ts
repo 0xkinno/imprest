@@ -67,14 +67,16 @@ export function gnowebAddress(net: NetKey, addr: string): string {
 
 /** Gas table (gas units). Measured on Onyx, then 5 percent added on top. */
 export const GAS: Record<string, number> = {
-  OpenBook: 3_000_000,
-  AddSupplier: 3_000_000,
-  RemoveSupplier: 3_000_000,
-  RegisterCard: 4_000_000,
-  RetireCard: 3_000_000,
-  Approve: 6_000_000,
-  Decline: 3_000_000,
-  Pay: 5_000_000,
-  Ask: 4_000_000,
+  // Measured on onyx-1: a first Pay of the day used 5,005,866 gas, so the
+  // card calls carry about twice that. The fee is still a fraction of a GNOT.
+  OpenBook: 4_000_000,
+  AddSupplier: 5_000_000,
+  RemoveSupplier: 4_000_000,
+  RegisterCard: 5_000_000,
+  RetireCard: 4_000_000,
+  Approve: 12_000_000,
+  Decline: 5_000_000,
+  Pay: 12_000_000,
+  Ask: 10_000_000,
   addpkg: 40_000_000,
 };
