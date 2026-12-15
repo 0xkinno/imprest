@@ -185,11 +185,33 @@ const bal = await abci(`bank/balances/${realm}`).catch(() => "");
 const ugnot = Number((bal.match(/(\d+)ugnot/) ?? [])[1] ?? 0);
 check("V9", "the realm holds no money; payments pass straight through", ugnot === 0, `${realm} holds ${ugnot} ugnot`);
 
+// Each row back to its transaction: the block at the row's height must hold a
+// transaction that names this realm and the call that made the row.
+var ledger = [];
+const blocks = new Map();
+let untied = 0;
+for (const p of rows) {
+  if (!blocks.has(p.height)) {
+    const b = await rpc("block", { height: String(p.height) }).catch(() => null);
+    blocks.set(p.height, (b?.block?.data?.txs ?? []).map((t) => Buffer.from(t, "base64")));
+  }
+  const call = p.via_owner ? "Approve" : "Pay";
+  const tx = blocks.get(p.height).find((t) => t.includes(PKG) && t.includes(call));
+  if (!tx) untied++;
+  const hash = tx ? createHash("sha256").update(tx).digest("hex").toUpperCase() : "";
+  ledger.push({ seq: p.seq, height: p.height, amount: p.amount, purpose: p.purpose, call, hash });
+}
+check("V10", "every payment row sits in a transaction that made it", untied === 0, `${rows.length - untied} of ${rows.length} rows tied to a transaction`);
+if (ledger.length) {
+  console.log("\n  #  block      ugnot  transaction                                                       purpose");
+  for (const l of ledger) console.log(`${String(l.seq).padStart(3)}  ${String(l.height).padEnd(9)} ${String(l.amount).padStart(7)}  ${l.hash.padEnd(64)}  ${l.purpose}`);
+}
+
 finish();
 
 function finish() {
   const failed = checks.filter((c) => !c.ok).length;
-  const report = { net: NET, height, realm: PKG, owner: OWNER, at: new Date().toISOString(), book: book ?? null, sessions, checks };
+  const report = { net: NET, height, realm: PKG, owner: OWNER, at: new Date().toISOString(), book: book ?? null, sessions, checks, ledger: typeof ledger === "undefined" ? [] : ledger };
   if (OUT) writeFileSync(OUT, JSON.stringify(report, null, 2));
   console.log(`\n${checks.length - failed} of ${checks.length} checks held at block ${height}.`);
   process.exit(failed ? 1 : 0);

@@ -13,6 +13,10 @@ on:
       wait:
         description: Minutes to wait for the card to be issued
         default: "30"
+      check_only:
+        description: Skip the browser run and only check the book from the chain
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,7 +37,9 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+        if: ${{ !inputs.check_only }}
       - name: Run the demo against the live site
+        if: ${{ !inputs.check_only }}
         env:
           BASE_URL: https://imprest-lyart.vercel.app
           PAYMENTS: ${{ inputs.payments }}
@@ -41,7 +47,7 @@ jobs:
         run: npx playwright test -c live/live.config.ts
       - name: Check the book independently from the chain
         if: always()
-        run: node scripts/verify.mjs --json live/out/verify.json
+        run: mkdir -p live/out && node scripts/verify.mjs --json live/out/verify.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
