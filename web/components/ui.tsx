@@ -182,6 +182,7 @@ export function Figure({ value, unit, source }: { value: ReactNode; unit?: strin
 export function TxLink({ net, hash, height }: { net: NetKey; hash: string; height?: number }) {
   if (!hash) return null;
   const hex = (() => {
+    if (/^(0x)?[0-9a-fA-F]{64}$/.test(hash)) return hash.replace(/^0x/, "").toLowerCase();
     try {
       return [...atob(hash)].map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
     } catch {

@@ -46,7 +46,8 @@ function hexToBytes(h: string): Uint8Array | null {
 }
 
 export default function BreakPage() {
-  const { net } = useApp();
+  const { net, setNet } = useApp();
+  const [reading, setReading] = useState(true);
   const [key, setKey] = useState<CardKey | null>(null);
   const [float, setFloat] = useState<Float | null>(null);
   const [sup, setSup] = useState<Supplier[]>([]);
@@ -60,9 +61,11 @@ export default function BreakPage() {
 
   const refresh = useCallback(
     async (k: CardKey) => {
+      setReading(true);
       const [s, l] = await Promise.all([getSession(net, OWNER, k.address).catch(() => null), readSuppliers(net, OWNER).catch(() => null)]);
       setFloat(s ? floatOf(s) : null);
       setSup(l?.value ?? []);
+      setReading(false);
     },
     [net],
   );
@@ -144,7 +147,20 @@ export default function BreakPage() {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
             <Panel title="The card" aside={<NetPicker />}>
-              {float ? <FloatBar limit={float.limit} used={float.limit - float.left} /> : <p className="text-sm text-ink-faint">Reading the card on {NETS[net].chainId}…</p>}
+              {float ? (
+                <FloatBar limit={float.limit} used={float.limit - float.left} />
+              ) : reading ? (
+                <p className="text-sm text-ink-faint">Reading the card on {NETS[net].chainId}…</p>
+              ) : (
+                <div className="space-y-3 text-sm text-ink-soft">
+                  <p>
+                    No public card on {NETS[net].chainId} yet. {net === "mainnet" ? "The realm is published there; the demo card with the public key runs on Onyx, where a failed try costs nothing real." : "The book may still be opening."}
+                  </p>
+                  {net === "mainnet" && (
+                    <Button onClick={() => setNet("onyx")}>Switch to Onyx</Button>
+                  )}
+                </div>
+              )}
               <dl className="mt-4 grid gap-2 font-mono text-[0.72rem] text-ink-soft">
                 <div className="flex flex-wrap gap-2">
                   <dt className="text-ink-faint">book</dt>

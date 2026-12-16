@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { gnowebURL } from "@/lib/config";
 
 const COLS: { title: string; links: [string, string, boolean?][] }[] = [
   {
@@ -14,6 +15,8 @@ const COLS: { title: string; links: [string, string, boolean?][] }[] = [
     title: "Read it",
     links: [
       ["Source on GitHub", "https://github.com/0xkinno/imprest", true],
+      ["Realm on gnoland-1", gnowebURL("mainnet"), true],
+      ["Realm on Onyx", gnowebURL("onyx"), true],
       ["Gno.land", "https://gno.land", true],
       ["Adena wallet", "https://adena.app", true],
     ],

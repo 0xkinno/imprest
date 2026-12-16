@@ -89,7 +89,7 @@ const LOCKS = [
 const TRY = [
   { href: "/break", k: "No wallet needed", t: "Try to break a card", d: "Seven ways to overspend a live card. Watch each one get refused, with the reason.", hot: true },
   { href: "/explore", k: "Two minutes", t: "Take the tour", d: "Read the book's rules straight from the realm, as anyone on Gno.land can." },
-  { href: "/book", k: "Adena on Onyx", t: "Open your own book", d: "List a supplier, issue a card, and pay from a phone." },
+  { href: "/book", k: "Adena, mainnet or Onyx", t: "Open your own book", d: "List a supplier, issue a card, and pay from a phone." },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -349,7 +349,7 @@ export default function Home() {
         }
         lede={
           <p>
-            You need Adena and a little test GNOT on Onyx. Or skip all of that: the break page hands you a live card with a small float and asks
+            You need Adena and a little GNOT, real on gnoland-1 or test GNOT on Onyx. Or skip all of that: the break page hands you a live card with a small float and asks
             you to beat it.
           </p>
         }

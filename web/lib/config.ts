@@ -46,6 +46,20 @@ export const LIVE: Record<NetKey, boolean> = {
 
 export const DEFAULT_NET: NetKey = LIVE.mainnet ? "mainnet" : "onyx";
 
+/** Which networks hold the published realm package. On gnoland-1 a new
+ * package passes the network's approval check (GPAS) before it can be called. */
+export const PUBLISHED: Record<NetKey, boolean> = {
+  onyx: LIVE.onyx,
+  mainnet: (process.env.NEXT_PUBLIC_PUBLISHED_MAINNET ?? "1") === "1",
+};
+
+/** The one transaction that published the realm on gnoland-1. */
+export const MAINNET_DEPLOY = {
+  tx: "80e038586cbb1db3bc6981907044cd4036efa7c0b1b14b404ac05b1a9b52a53a",
+  height: 2_330_777,
+  date: "2026-12-16",
+};
+
 export function realmPath(deployer = DEPLOYER): string {
   return `gno.land/r/${deployer || "g1deployer"}/imprest`;
 }

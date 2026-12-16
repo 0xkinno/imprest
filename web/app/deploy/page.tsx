@@ -67,8 +67,15 @@ export default function DeployPage() {
               <p className="break-all font-mono text-sm text-ink">{path}</p>
               <p className="mt-2 text-sm text-ink-soft">
                 on {NETS[net].name} ({NETS[net].chainId}).{" "}
-                {state === "present" ? "It is already there." : state === "absent" ? "Not deployed yet." : "Checking…"}
+                {state === "present" ? "It is already there." : state === "absent" ? "Not readable yet." : "Checking…"}
               </p>
+              {net === "mainnet" && state === "absent" && (
+                <p className="mt-2 text-sm text-ink-soft">
+                  On gnoland-1 a new package waits for the network&apos;s approval check (GPAS) before anyone can read or call it, usually about an hour.
+                  If you have already deployed from this account, check{" "}
+                  <a className="underline underline-offset-4" href={`https://gpas.gno.land/`} target="_blank" rel="noreferrer">gpas.gno.land</a> before deploying again.
+                </p>
+              )}
               {state === "present" ? (
                 <div className="mt-4">
                   <GnowebLink href={`${NETS[net].gnoweb}/r/${address}/imprest`}>Open it on gnoweb</GnowebLink>

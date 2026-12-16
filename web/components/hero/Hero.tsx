@@ -12,7 +12,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { SceneEvent, SceneHandle, TagKey } from "./gno-scene";
 import { useMode } from "@/lib/mode";
-import { LIVE, isDeployed } from "@/lib/config";
+import { LIVE, PUBLISHED, isDeployed } from "@/lib/config";
 
 const FLOAT = 5;
 const SUPPLIERS = ["Mama Bisi · peppers", "Alhaji Musa · butcher", "Gas refill · Yaba"];
@@ -156,7 +156,7 @@ export function Hero() {
           <p className="rise-in inline-flex items-center gap-2.5 rounded-full border border-hairline bg-paper-raised/70 py-1.5 pl-2 pr-3.5 backdrop-blur">
             <span className="flex items-center gap-1.5 rounded-full bg-navy-600 px-2 py-1 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-paper">
               <span aria-hidden className="live-dot size-1.5 rounded-full bg-brass" />
-              {isDeployed() ? (LIVE.mainnet ? "Live on mainnet" : "Live on Onyx") : "Onyx testnet"}
+              {isDeployed() ? (LIVE.mainnet ? "Live on mainnet" : PUBLISHED.mainnet ? "On mainnet and Onyx" : "Live on Onyx") : "Onyx testnet"}
             </span>
             <span className="kicker text-[0.66rem]">Petty cash on Gno.land</span>
           </p>
