@@ -35,7 +35,7 @@ Small businesses that hand out petty cash every morning and count it every night
 - The book's lock: the realm reads runtime.GetSessionInfo() to know which card is signing, then checks the supplier list, the supplier's ceiling and the purpose. A card can pay and ask; it can never change the book.
 
 ## Built with
-Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views with ready-to-sign owner actions, chain events, Adena, Next.js on Vercel. 18 realm tests and Playwright checks on five screen sizes run in CI.
+Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views with ready-to-sign owner actions, chain events, Adena, Next.js on Vercel. 19 realm tests and Playwright checks on five screen sizes run in CI.
 ```
 
 ## Links
