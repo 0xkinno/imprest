@@ -34,5 +34,5 @@ Adena accepts `/auth.m_create_session` and `/vm.m_call` in the same `DoContract`
 
 ## Open risks
 
-- **Transferable GNOT on mainnet.** If `ugnot` is still in `params/bank:p:restricted_denoms` on gnoland-1, any call that sends ugnot fails, and Imprest cannot pay a supplier there. This must be checked before the mainnet deploy.
-- **Package approval.** Mainnet and Onyx packages wait for GPAS approval before they run.
+- **Transferable GNOT on mainnet.** Answered on 2026-12-16: `params/bank:p:restricted_denoms` is empty on gnoland-1 at block 2,330,862, so a call that sends ugnot is not refused for the denom. A real card payment on mainnet has not been made yet.
+- **Package approval.** Mainnet and Onyx packages wait for GPAS approval before they run. On gnoland-1 the realm was published at block 2,330,777, passed GPAS at 17:58 UTC and answered reads at block 2,331,726, 19:00 UTC the same day.

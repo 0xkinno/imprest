@@ -10,7 +10,7 @@ How the card side was run: a GitHub Actions job ([live demo workflow](.github/wo
 |---|---|---|---|
 | Onyx (onyx-1) | Realm `gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest`, first version (two trees per line, see FINDINGS F3) | signed in Adena from the deploy page, 2026-12-15 | [realm home](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest), live since 10:05 UTC |
 | Onyx | Demo book setup in one signature: open the book, list Mama Bisi (cap 0.5 GNOT), create the card's session (3 GNOT a day, 60 days, this realm only) and register it | `edbe35f1ed…`, signed by the owner in Adena, read at block 1,876,409 | [the book](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu) |
-| gnoland-1 | Realm with the paged ledger | waits for the deploy key's GNOT | not yet |
+| gnoland-1 | Realm `gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest` with the paged ledger, signed in Adena from the deploy page, 2026-12-16 | `80e038586cbb1db3bc6981907044cd4036efa7c0b1b14b404ac05b1a9b52a53a`, block 2,330,777, 49,696,347 gas | [realm home](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest). GPAS passed it at 17:58 UTC; gnoweb, `vm/qrender` and `TotalsJSON()` answered at block 2,331,726, 19:00 UTC ([check run](https://github.com/0xkinno/imprest/actions/runs/49866965669)) |
 
 ## Card payments
 

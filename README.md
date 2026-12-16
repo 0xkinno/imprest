@@ -20,12 +20,29 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 | | |
 |---|---|
 | Live app | [imprest-lyart.vercel.app](https://imprest-lyart.vercel.app) |
-| Mainnet realm path | `gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest`, the same key and path as Onyx |
+| Mainnet realm (gnoland-1) | [gno.land/r/g1t2tz2fpa…/imprest](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest), published at block 2,330,777. The same key and path as Onyx |
 | Onyx realm | [onyx.testnets.gno.land/r/g1t2tz2fpa…/imprest](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest) |
 | Proof of the live run | [proof.md](proof.md): every payment, refusal and request with its transaction |
 | Today's day sheet on gnoweb | [kinnoski's kitchen, 2026-12-15](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/day/2026-12-15) |
 | Demo video | [youtu.be/SfTpPGK4_DQ](https://youtu.be/SfTpPGK4_DQ), 2:50 |
 | DoraHacks | Gnome Tavern BUIDL |
+
+## On mainnet
+
+Imprest is published on Gno.land mainnet at the same path as on Onyx, from the same key. Everything in this table was read from gnoland-1 itself.
+
+| | |
+|---|---|
+| Realm | [`gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest`](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest) |
+| Published in | `80e038586cbb1db3bc6981907044cd4036efa7c0b1b14b404ac05b1a9b52a53a`, a `/vm.m_addpkg` signed in Adena from the app's deploy page, block 2,330,777, 2026-12-16 |
+| Network approval | GPAS passed the package at 17:58 UTC. The realm answered its first read, and its gnoweb page opened, at block 2,331,726 at 19:00 UTC |
+| What the deploy cost | 49,696,347 gas. The account went from its 50 GNOT grant to 49.945334 GNOT |
+| Can a card pay there? | Yes. `params/bank` lists no restricted denoms on gnoland-1, so `Pay` can move ugnot from the owner to a supplier |
+| Which ledger | The paged ledger: about 1,000 to 1,200 bytes of storage per payment line, against 5,606 on the first Onyx realm |
+| Packages it imports | `gno.land/p/nt/avl/v0` and `gno.land/p/nt/ufmt/v0`, both present on gnoland-1 |
+| Read it yourself | The realm's own [rules page](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:rules) on gnoweb. `node web/scripts/verify.mjs <owner> --net mainnet` checks any book once one is open there |
+
+The site's network switch reads either chain. The public card on the break page stays on Onyx, so a stranger's tries cost nothing real; on mainnet an owner opens a book with Adena exactly as on Onyx.
 
 ## Screens
 
@@ -96,7 +113,7 @@ No wallet needed:
 4. Press **Add yourself as a supplier from the card**. This time the book refuses it: a card cannot change the book.
 5. Open the demo book on gnoweb and see today's payments, each with its purpose and receipt fingerprint, and the open request waiting on the owner with its approve and decline links.
 
-With Adena on Onyx (test GNOT from the faucet):
+With Adena on gnoland-1 (real GNOT) or on Onyx (test GNOT from the faucet):
 
 6. Open **Owner book**, connect Adena, name your book and list a supplier.
 7. Open the card link on your phone. It shows a card code; paste it into **Issue a card** and sign once.
@@ -240,10 +257,10 @@ Every figure here comes from [proof.md](proof.md), where each line carries its t
 
 | Measure | Onyx (onyx-1) | Mainnet | Read from |
 |---|---|---|---|
-| Card payments that landed | **4**, 0.19 GNOT, all to the listed supplier | after the deploy | proof.md, payments |
-| Break attempts refused | **7 of 7**: 3 by the chain before any fee, 4 by the book | after the deploy | proof.md, break attempts |
-| Requests filed for the owner | **1**, waiting on her decision | after the deploy | proof.md, requests |
-| Independent checks that held | **10 of 10** at block 1,877,451 | after the deploy | proof.md, independent check |
+| Card payments that landed | **4**, 0.19 GNOT, all to the listed supplier | realm published, no book yet | proof.md, payments |
+| Break attempts refused | **7 of 7**: 3 by the chain before any fee, 4 by the book | no book yet | proof.md, break attempts |
+| Requests filed for the owner | **1**, waiting on her decision | no book yet | proof.md, requests |
+| Independent checks that held | **10 of 10** at block 1,877,451 | no book yet | proof.md, independent check |
 | Storage held per payment line | 5,606 bytes (first realm) | about 1,000 to 1,200 bytes (paged ledger) | FINDINGS F3 |
 | People outside the builder using a card | none yet | none yet | proof.md |
 
@@ -302,7 +319,8 @@ Measured with gno v1.8.1 filetests and confirmed on Onyx, where a 0.05 GNOT paym
 - One book per owner address, up to 64 suppliers, 64 cards and 32 open requests.
 - A card key lives in one phone's browser storage. A lost phone means the owner retires the card and issues a new one.
 - A card asks for a fixed gas budget (25M on Pay) and pays the fee on that budget. Simulating each payment first would let it ask for what it needs.
-- Onyx runs the first realm, which cannot be changed in place. The paged ledger ships with the mainnet deploy.
+- Onyx runs the first realm, which cannot be changed in place. gnoland-1 runs the paged ledger, published on 2026-12-16.
+- No book or card is open on gnoland-1 yet, so the mainnet column of Live numbers is still empty.
 
 ## Tests
 
