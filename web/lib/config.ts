@@ -9,10 +9,12 @@ export type Net = {
   name: string;
   rpc: string;
   gnoweb: string;
-  /** Storage deposit one payment line holds, in ugnot. The chain counts it
-   * against the card's daily float. Onyx runs the first realm, which kept
-   * each line in two trees (measured 5,606 bytes); mainnet runs the paged
-   * ledger (about 1,000 to 1,200 bytes in gno v1.8.1 filetests). */
+  /** Most storage deposit one payment line can hold, in ugnot. The chain
+   * counts it against the card's daily float. Onyx runs the first realm,
+   * which kept each line in two trees (measured 5,606 bytes). Mainnet runs
+   * the paged ledger: a book's first line stored 4,328 bytes on gnoland-1
+   * (tx bef738e5, block 2,344,720) because it also makes the first page and
+   * day entry; later lines are about 1,000 to 1,200 bytes in filetests. */
   lineDeposit: number;
 };
 
@@ -31,7 +33,7 @@ export const NETS: Record<NetKey, Net> = {
     name: "Gno.land mainnet",
     rpc: "https://rpc.gno.land:443",
     gnoweb: "https://gno.land",
-    lineDeposit: 150_000,
+    lineDeposit: 450_000,
   },
 };
 

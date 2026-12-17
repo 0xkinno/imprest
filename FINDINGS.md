@@ -38,6 +38,18 @@ A filetest of the paged realm (gno v1.8.1, `OpenBook` + `AddSupplier` + `Registe
 
 The card's session, read back from `auth/accounts/<owner>/sessions`, holds exactly what the page asked for: `spend_limit` 900000ugnot, `spend_period` 86400, `expires_at` 14 days after the block, and one allowed path, `vm/exec:gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest`. Since the storage deposit of each payment line also counts against that float (F3), the 0.9 GNOT a day carries two or three small payments on the paged ledger (about 0.1 GNOT of deposit and 0.03 of fee a line), where the first realm's 0.56 GNOT a line would have allowed one.
 
+## F7. The first payment of a book costs the most
+
+The first card payment on gnoland-1 ([`bef738e5…cc42`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=bef738e5ac4ce68eb952a70ce73b5a20b70160d6b1ac2fcf3118b86dd170cc42), block 2,344,720) stored 4,328 bytes, a deposit of 432,800 ugnot, for a 10,000 ugnot payment. The filetest average for later lines in the paged ledger is about 1,000 bytes. The first line also creates the book's first ledger page and its first day entry, and those objects are paid once. The card page had budgeted 0.15 GNOT of deposit a line on mainnet; it now budgets 0.45 GNOT, so the float warning on the phone is never lower than what the chain will count.
+
+Checked on 2026-12-17 from four reads that agree to the unit: the transaction's `StorageDepositEvent` (`bytes_delta` 4328, `fee_delta` 432800ugnot), the owner's balance (40.091591 to 39.621290 GNOT, 470,301 ugnot), the session's `spend_used` (470301ugnot = 10,000 paid + 27,501 fee + 432,800 deposit) and the supplier's balance (10000ugnot).
+
+## F8. A filetest predicts the mainnet deposit exactly
+
+`gno test -v` prints each filetest's storage change. A filetest that replays the mainnet setup (the same three calls, addresses and names as `918d975b…546c`) reports `imprest:+10642b`, and gnoland-1 charged 10,642 bytes for that transaction. CI greps for that line, so a change to the realm that makes a setup cost more fails the build before it reaches a chain. Gas does not match as closely (2,269,483 in the filetest against 2,302,724 for the real transaction, which also created the card's session), so the deposit, not the gas, is the figure to plan with.
+
+The same harness cannot set a session account, so a card's `Pay` and `Ask` cannot be replayed this way (F4). Their first-line cost (F7) was measured on chain instead.
+
 ## Open risks
 
 - **Transferable GNOT on mainnet.** Answered on 2026-12-16: `params/bank:p:restricted_denoms` is empty on gnoland-1 at block 2,330,862, so a call that sends ugnot is not refused for the denom. A real book, supplier and card were set up there on 2026-12-17 (F6); a real card payment on mainnet has not been made yet.

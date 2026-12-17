@@ -234,7 +234,7 @@ function Spend({ k, owner, float, view, suppliers, onDone }: { k: CardKey; owner
               aria-describedby="amount-help"
             />
             <span id="amount-help" className="mt-1 block text-xs text-ink-faint">
-              about {gnot(fee)} GNOT of gas and {gnot(lineDeposit(net))} GNOT held for the record line also come out of today&apos;s float
+              about {gnot(fee)} GNOT of gas and up to {gnot(lineDeposit(net))} GNOT held for the record line also come out of today&apos;s float
             </span>
           </label>
 

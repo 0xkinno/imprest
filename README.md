@@ -22,6 +22,7 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 | Live app | [imprest-lyart.vercel.app](https://imprest-lyart.vercel.app) |
 | Mainnet realm (gnoland-1) | [gno.land/r/g1t2tz2fpa…/imprest](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest), published at block 2,330,777. The same key and path as Onyx |
 | First mainnet book | [Kinnoski's Kitchen on gnoweb](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu), opened at block 2,342,304 in [`918d975b…`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=918d975b086dc747f80ab43103a35687453643ac3277792ef9d2fa961dc7546c) |
+| First mainnet card payment | 0.01 GNOT to Mama Bisi, signed by the card key alone, block 2,344,720 in [`bef738e5…`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=bef738e5ac4ce68eb952a70ce73b5a20b70160d6b1ac2fcf3118b86dd170cc42) |
 | Onyx realm | [onyx.testnets.gno.land/r/g1t2tz2fpa…/imprest](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest) |
 | Proof of the live run | [proof.md](proof.md): every payment, refusal and request with its transaction |
 | Today's day sheet on gnoweb | [kinnoski's kitchen, 2026-12-15](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/day/2026-12-15) |
@@ -39,7 +40,7 @@ Imprest is published on Gno.land mainnet at the same path as on Onyx, from the s
 | Network approval | GPAS passed the package at 17:58 UTC. The realm answered its first read, and its gnoweb page opened, at block 2,331,726 at 19:00 UTC |
 | What the deploy cost | 49,696,347 gas. The account went from its 50 GNOT grant to 49.945334 GNOT |
 | Can a card pay there? | Yes. `params/bank` lists no restricted denoms on gnoland-1, so `Pay` can move ugnot from the owner to a supplier |
-| Which ledger | The paged ledger: about 1,000 to 1,200 bytes of storage per payment line, against 5,606 on the first Onyx realm |
+| Which ledger | The paged ledger. The first line of a book stored 4,328 bytes on gnoland-1, because it also creates the ledger's first page and the day index. Later lines in a page measure about 1,000 to 1,200 bytes in filetests, against 5,606 a line on the first Onyx realm |
 | Packages it imports | `gno.land/p/nt/avl/v0` and `gno.land/p/nt/ufmt/v0`, both present on gnoland-1 |
 | Read it yourself | The realm's own [rules page](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:rules) and the [first book](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu) on gnoweb. `node web/scripts/verify.mjs g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu --net mainnet` rebuilds that book from the chain |
 
@@ -59,6 +60,20 @@ One Adena signature on 2026-12-17 opened a real book on gnoland-1, listed its fi
 | What it cost | The wallet went from 41.164134 to 40.091591 GNOT. The realm's own setup test measures 10,642 new bytes, about 1.0642 GNOT of storage deposit, and the rest is the network fee |
 | Read back from the chain | `verify.mjs --net mainnet` holds 10 of 10 at block 2,342,540. `BookJSON` returns the book, the supplier and the card. `TotalsJSON` returns 1 book, 1 card, 0 payments. `auth/accounts/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/sessions` returns the card with its float, period, end date and allowed path |
 | The card key | Made in the phone's browser and kept there. Only its public key went into the transaction, so the owner's wallet never saw it and no one else holds it |
+
+### The first card payment on mainnet
+
+On 2026-12-17 Tunde's card paid Mama Bisi from the card page on the phone. The card key signed it as a session of the owner's account, so Adena never opened, and the money left the owner's wallet at that moment.
+
+| | |
+|---|---|
+| Transaction | [`bef738e5ac4ce68eb952a70ce73b5a20b70160d6b1ac2fcf3118b86dd170cc42`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=bef738e5ac4ce68eb952a70ce73b5a20b70160d6b1ac2fcf3118b86dd170cc42), block 2,344,720, 09:09:13 UTC, `msg:0, success:true` |
+| The call | `/vm.m_call Pay("g1xpqv5yyltxkwm54jdhudrts5jc8spluuxd5k2f", 10000, "peppers for the kitchen", "")` with exactly 10000 ugnot attached, signed by `g1mnux047clqxsdf26f6uz3uqf8enw76wxpxn2am` |
+| Events | Two bank transfers, owner to realm to supplier, 10000 ugnot each, then the realm's own `Paid` event naming the owner, card, supplier and amount |
+| Where the money went | Mama Bisi's address holds 10000 ugnot. The realm holds 0 ugnot afterwards, so nothing waits inside it |
+| What it cost | 10,570,459 gas of 25,000,000 wanted, a fee of 27,501 ugnot, and a storage deposit of 4,328 bytes, 432,800 ugnot. The owner went from 40.091591 to 39.621290 GNOT, exactly 470,301 ugnot |
+| What the chain counted | The card's session `spend_used` is 470301 of 900000 ugnot: the payment, the fee and the deposit, to the unit |
+| Read back | `BookJSON` gives 1 payment and 0.01 GNOT paid, on the supplier and on the card. `verify.mjs --net mainnet` holds 10 of 10 at block 2,344,774 and ties the row to this transaction on its own ([check run](https://github.com/0xkinno/imprest/actions/runs/50018008615)). The day sheet is on [gnoweb](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/day/2026-12-17) |
 
 The site's network switch reads either chain. The public card on the break page stays on Onyx, so a stranger's tries cost nothing real. On mainnet the book page offers one panel that does all four steps in one signature, with a card made on the owner's own phone.
 
@@ -275,11 +290,11 @@ Every figure here comes from [proof.md](proof.md), where each line carries its t
 
 | Measure | Onyx (onyx-1) | Mainnet | Read from |
 |---|---|---|---|
-| Card payments that landed | **4**, 0.19 GNOT, all to the listed supplier | book open with 1 supplier and 1 card, no payment yet | proof.md, payments |
+| Card payments that landed | **4**, 0.19 GNOT, all to the listed supplier | **1**, 0.01 GNOT, to the listed supplier, signed by the card key alone | proof.md, payments |
 | Break attempts refused | **7 of 7**: 3 by the chain before any fee, 4 by the book | not run: the public card stays on Onyx | proof.md, break attempts |
 | Requests filed for the owner | **1**, waiting on her decision | 0 | proof.md, requests |
-| Independent checks that held | **10 of 10** at block 1,877,451 | **10 of 10** at block 2,342,540, on the first book | proof.md, independent check |
-| Storage held per payment line | 5,606 bytes (first realm) | about 1,000 to 1,200 bytes (paged ledger) | FINDINGS F3 |
+| Independent checks that held | **10 of 10** at block 1,877,451 | **10 of 10** at block 2,344,774, after the first payment | proof.md, independent check |
+| Storage held per payment line | 5,606 bytes (first realm) | 4,328 bytes for the book's first line, measured; about 1,000 to 1,200 for later lines in filetests | FINDINGS F3, F7 |
 | Books open | 1, the builder's | 1, Kinnoski's Kitchen, block 2,342,304 | proof.md |
 | People outside the builder using a card | none yet | none yet | proof.md |
 
@@ -319,7 +334,7 @@ A card's daily float pays for three things: the money, the network fee, and the 
 | Gas for 11 lines | 7.60M | 4.65M |
 | A 3 GNOT float carries | about 4 payments of 0.05 GNOT | about 15, at the Onyx fee |
 
-Measured with gno v1.8.1 filetests and confirmed on Onyx, where a 0.05 GNOT payment moved the card's session `spend_used` by about 0.6 GNOT. The card page now shows the fee and the deposit next to the amount, per network. Details and method: [FINDINGS F3](FINDINGS.md#f3-the-storage-deposit-counts-against-the-float-and-it-was-the-biggest-cost).
+Measured with gno v1.8.1 filetests and confirmed on Onyx, where a 0.05 GNOT payment moved the card's session `spend_used` by about 0.6 GNOT. On gnoland-1 the first card payment moved it by 470,301 ugnot: 10,000 to the supplier, 27,501 of fee and 432,800 of deposit. That first line cost more than the filetest average because it also made the ledger's first page and the first day entry, so the card page now budgets up to 0.45 GNOT of deposit on mainnet. Details and method: [FINDINGS F7](FINDINGS.md#f7-the-first-payment-of-a-book-costs-the-most).
 
 ## When something goes wrong
 
@@ -339,11 +354,14 @@ Measured with gno v1.8.1 filetests and confirmed on Onyx, where a 0.05 GNOT paym
 - A card key lives in one phone's browser storage. A lost phone means the owner retires the card and issues a new one.
 - A card asks for a fixed gas budget (25M on Pay) and pays the fee on that budget. Simulating each payment first would let it ask for what it needs.
 - Onyx runs the first realm, which cannot be changed in place. gnoland-1 runs the paged ledger, published on 2026-12-16.
-- On gnoland-1 one book, one supplier and one card are open, and no card payment has been made there yet.
+- On gnoland-1 one book, one supplier and one card are open, with one card payment. No one outside the builder holds a mainnet card yet.
 
 ## Tests
 
-- **Realm.** 19 tests in [`imprest_test.gno`](gno/r/imprest/imprest_test.gno) run a full day end to end, the ledger across page edges, every owner and card refusal, the owner's key posing as a card, calls through another realm, stray transfers, the request flow, supplier removal and relisting, the book's size limits, paging, the ready-to-sign owner links on gnoweb, and escaping in the JSON and Markdown views. CI runs `gno test` and `gno lint` on gno v1.8.1.
+- **Realm, 47 tests.** 19 unit tests in [`imprest_test.gno`](gno/r/imprest/imprest_test.gno) run a full day end to end, the ledger across page edges, every owner and card refusal, the owner's key posing as a card, calls through another realm, stray transfers, the request flow, supplier removal and relisting, the book's size limits, paging, the ready-to-sign owner links on gnoweb, and escaping in the JSON and Markdown views.
+- **Realm filetests, 28.** [`gno/r/imprest/filetests`](gno/r/imprest/filetests) call the realm through its public functions exactly as a transaction does, each with its expected output or its exact refusal checked against a golden file: a second book, a blank, long or control-character name, a stranger listing a supplier, a zero cap, a bad address, the owner's own address as a card, a card registered twice, retiring an unknown card, removing an unlisted supplier, approving or declining a missing request with and without coins attached, the owner's master key trying to pay or ask, another realm opening a book, listing a supplier or paying on someone's behalf, the 65th supplier and the 65th card, and one owner touching another's book. Six more read back the JSON views, the gnoweb pages and the effects of relisting, removal and retirement.
+- **The mainnet setup, replayed.** [`z_mainnet_setup_replay_filetest.gno`](gno/r/imprest/filetests/z_mainnet_setup_replay_filetest.gno) runs the same `OpenBook`, `AddSupplier` and `RegisterCard` with the same addresses and names as transaction `918d975b…`. The test runner reports 10,642 new bytes, exactly the deposit gnoland-1 charged, so the cost of a setup is known before anyone signs. CI fails if that number moves.
+- **What the tests cannot reach.** gno v1.8.1 has no way to set a session account in a test, so `Pay` and `Ask` from a card are covered by unit tests on the realm's internal functions and then proved on chain: the Onyx live run and the first mainnet payment above. CI runs `gno test` and `gno lint` on gno v1.8.1.
 - **Web.** Playwright opens every page on an iPhone, a Pixel, an iPad Mini and two desktop sizes, with motion on and with reduced motion, and fails on any console error, any sideways scroll, a hidden nav, or a pay button out of thumb reach. A separate test moves the pointer and scrolls over the 3D hero to prove the headline is never covered.
 - **Signing.** [`scripts/check-signer`](scripts/check-signer) checks that the phone's sign bytes match what a Gno node expects for a session transaction.
 - **Live.** [`live-demo.yml`](.github/workflows/live-demo.yml) drives the deployed site in headless Chromium with the public card: real payments, the seven break tries and a request, each recorded on video with its transaction log, then runs the independent check. Nothing in that run is mocked.

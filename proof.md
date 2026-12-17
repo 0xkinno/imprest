@@ -15,6 +15,19 @@ How the card side was run: a GitHub Actions job ([live demo workflow](.github/wo
 
 ## Card payments
 
+### gnoland-1
+
+Card `g1mnux047clqxsdf26f6uz3uqf8enw76wxpxn2am` ("Tunde, market runs"), supplier `g1xpqv5yyltxkwm54jdhudrts5jc8spluuxd5k2f` (Mama Bisi, peppers), book Kinnoski's Kitchen.
+
+| # | Block | Amount (GNOT) | Purpose | Transaction | Read back |
+|---|---|---|---|---|---|
+| 1 | 2,344,720, 2026-12-17 09:09:13 UTC | 0.01 | peppers for the kitchen | [`bef738e5ac4ce68eb952a70ce73b5a20b70160d6b1ac2fcf3118b86dd170cc42`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=bef738e5ac4ce68eb952a70ce73b5a20b70160d6b1ac2fcf3118b86dd170cc42), `success:true`, 10,570,459 gas, fee 27,501 ugnot, storage 4,328 bytes (432,800 ugnot) | owner 40.091591 to 39.621290 GNOT; supplier holds 10000 ugnot, realm 0; session `spend_used` 470301 of 900000; [check run](https://github.com/0xkinno/imprest/actions/runs/50018008615) |
+
+Signed on the phone by the card key; the owner's wallet was not asked. Day sheet: [2026-12-17](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/day/2026-12-17).
+
+### Onyx
+
+
 Card `g1tp7fhly84qm6q4hhzmp0nh5frtdugmys0klk3d` ("Public test card"), supplier `g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5` (Mama Bisi, peppers).
 
 | # | Network | Block | Amount (GNOT) | Purpose | Transaction | Run |
@@ -53,3 +66,5 @@ All seven tries from the break page, made with the same card on 2026-12-15 in [o
 ## Independent check
 
 [Run 49539149437](https://github.com/0xkinno/imprest/actions/runs/49539149437), block 1,877,451: 10 of 10 checks held. The book's totals equal its own rows, line numbers run without a gap, every card line went to a listed supplier under its cap, the card's session may call this realm and nothing else, the realm's own address holds 0 ugnot, and each of the 4 rows sits in a block whose transaction made it, with the same hash the browser saw.
+
+Mainnet, [run 50018008615](https://github.com/0xkinno/imprest/actions/runs/50018008615), block 2,344,774: 10 of 10 checks held on Kinnoski's Kitchen after its first payment. V10 found transaction `BEF738E5AC4CE68EB952A70CE73B5A20B70160D6B1AC2FCF3118B86DD170CC42` at block 2,344,720 on its own and tied the payment row to it. V8 read the card's session at 470301 of 900000 ugnot.

@@ -30,13 +30,14 @@ Small businesses that hand out petty cash every morning and count it every night
 2. Read the realm's own rules on gnoweb: https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:rules
 3. With Adena on Onyx: open https://imprest-lyart.vercel.app/book, open a book, list a supplier, issue yourself a card and pay from your phone.
 4. On mainnet: the first real book, Kinnoski's Kitchen, was set up in one signature with four messages (open the book, list the supplier, create the card's session, register the card): https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu
+5. The first mainnet card payment: Tunde's card paid Mama Bisi 0.01 GNOT for "peppers for the kitchen" at block 2,344,720, signed on the phone by the card key alone. The chain counted the payment, the fee and the storage deposit against the card's daily float to the unit.
 
 ## How the two locks work
 - The chain's lock: MsgCreateSession sets AllowPaths to this realm only, SpendLimit per SpendPeriod of one day, and ExpiresAt. Gno checks these before Imprest runs, and an over-limit payment is refused before any fee is charged.
 - The book's lock: the realm reads runtime.GetSessionInfo() to know which card is signing, then checks the supplier list, the supplier's ceiling and the purpose. A card can pay and ask; it can never change the book.
 
 ## Built with
-Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views with ready-to-sign owner actions, chain events, Adena, Next.js on Vercel. 19 realm tests and Playwright checks on five screen sizes run in CI.
+Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views with ready-to-sign owner actions, chain events, Adena, Next.js on Vercel. 47 realm tests (19 unit tests and 28 filetests, one of which replays the mainnet setup and must store exactly the 10,642 bytes gnoland-1 charged) and Playwright checks on five screen sizes run in CI.
 ```
 
 ## Links
@@ -46,6 +47,7 @@ Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views
 - Mainnet deploy transaction: 80e038586cbb1db3bc6981907044cd4036efa7c0b1b14b404ac05b1a9b52a53a
 - First mainnet book: https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu
 - Mainnet book setup transaction (four messages, one signature): https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=918d975b086dc747f80ab43103a35687453643ac3277792ef9d2fa961dc7546c
+- First mainnet card payment (0.01 GNOT, signed by the card key, no wallet popup): https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=bef738e5ac4ce68eb952a70ce73b5a20b70160d6b1ac2fcf3118b86dd170cc42
 - Onyx realm: https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest
 - Demo video: https://youtu.be/ZUYA1ZmZWIw
 
