@@ -3,7 +3,7 @@
 [![Live app](https://img.shields.io/badge/live_app-imprest--lyart.vercel.app-34507f?style=flat-square)](https://imprest-lyart.vercel.app)
 [![CI](https://github.com/0xkinno/imprest/actions/workflows/ci.yml/badge.svg)](https://github.com/0xkinno/imprest/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-141d31?style=flat-square)](LICENSE)
-[![Demo video](https://img.shields.io/badge/demo_video-2%3A50_on_YouTube-b98a2e?style=flat-square)](https://youtu.be/SfTpPGK4_DQ)
+[![Demo video](https://img.shields.io/badge/demo_video-2%3A56_on_YouTube-b98a2e?style=flat-square)](https://youtu.be/ZUYA1ZmZWIw)
 
 **Petty cash your staff can spend but can never overspend. The money stays in your wallet until they pay.**
 
@@ -11,9 +11,9 @@
 
 Ngozi runs a catering kitchen, and at six every morning Tunde is at the market buying peppers, meat and gas with cash she counted out the night before. With Imprest, Tunde carries a card on his phone instead of an envelope: it can spend 5 GNOT today, only with the sellers Ngozi listed, and not a coin more. Every payment leaves her wallet at the moment he pays, says what it was for, and is on her evening sheet before he is back in the kitchen.
 
-[![Watch the Imprest demo on YouTube, 2:50](docs/img/demo-video.jpg)](https://youtu.be/SfTpPGK4_DQ)
+[![Watch the Imprest demo on YouTube, 2:56](docs/img/demo-video-mainnet.jpg)](https://youtu.be/ZUYA1ZmZWIw)
 
-<sub>The demo film (2:50): Ngozi, Tunde and Mama Bisi, the app with Adena, the break page and the proof, on YouTube.</sub>
+<sub>The demo film (2:56): Ngozi, Tunde and Mama Bisi, the landing page, the first mainnet book signed in Adena, the break page and the proof, on YouTube.</sub>
 
 ## Product links
 
@@ -25,7 +25,7 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 | Onyx realm | [onyx.testnets.gno.land/r/g1t2tz2fpa…/imprest](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest) |
 | Proof of the live run | [proof.md](proof.md): every payment, refusal and request with its transaction |
 | Today's day sheet on gnoweb | [kinnoski's kitchen, 2026-12-15](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/day/2026-12-15) |
-| Demo video | [youtu.be/SfTpPGK4_DQ](https://youtu.be/SfTpPGK4_DQ), 2:50 |
+| Demo video | [youtu.be/ZUYA1ZmZWIw](https://youtu.be/ZUYA1ZmZWIw), 2:56 |
 | DoraHacks | Gnome Tavern BUIDL |
 
 ## On mainnet

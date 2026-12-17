@@ -47,7 +47,7 @@ Gno session keys (MsgCreateSession, runtime.GetSessionInfo), gnoweb Render views
 - First mainnet book: https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu
 - Mainnet book setup transaction (four messages, one signature): https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=918d975b086dc747f80ab43103a35687453643ac3277792ef9d2fa961dc7546c
 - Onyx realm: https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest
-- Demo video: https://youtu.be/SfTpPGK4_DQ
+- Demo video: https://youtu.be/ZUYA1ZmZWIw
 
 ## Team
 0xkinno
