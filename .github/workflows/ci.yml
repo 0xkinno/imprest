@@ -52,7 +52,15 @@ jobs:
         working-directory: ${{ env.REALM_DIR }}
         env:
           GNOROOT: ${{ runner.temp }}/gno
-        run: gno test -v .
+        run: |
+          set -o pipefail
+          gno test -v . 2>&1 | tee "$RUNNER_TEMP/gno-test.log"
+          echo "filetests passed: $(grep -c -- '--- PASS: ./z_' "$RUNNER_TEMP/gno-test.log")"
+
+      - name: mainnet setup deposit is still 10,642 bytes
+        run: |
+          # The replay of mainnet tx 918d975b must store exactly what gnoland-1 charged.
+          grep -E -- '--- PASS: ./z_mainnet_setup_replay_filetest.gno .*imprest:\+10642b\)' "$RUNNER_TEMP/gno-test.log"
 
       - name: gno lint
         working-directory: ${{ env.REALM_DIR }}
