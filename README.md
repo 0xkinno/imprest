@@ -21,6 +21,7 @@ Ngozi runs a catering kitchen, and at six every morning Tunde is at the market b
 |---|---|
 | Live app | [imprest-lyart.vercel.app](https://imprest-lyart.vercel.app) |
 | Mainnet realm (gnoland-1) | [gno.land/r/g1t2tz2fpa…/imprest](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest), published at block 2,330,777. The same key and path as Onyx |
+| First mainnet book | [Kinnoski's Kitchen on gnoweb](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu), opened at block 2,342,304 in [`918d975b…`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=918d975b086dc747f80ab43103a35687453643ac3277792ef9d2fa961dc7546c) |
 | Onyx realm | [onyx.testnets.gno.land/r/g1t2tz2fpa…/imprest](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest) |
 | Proof of the live run | [proof.md](proof.md): every payment, refusal and request with its transaction |
 | Today's day sheet on gnoweb | [kinnoski's kitchen, 2026-12-15](https://onyx.testnets.gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/day/2026-12-15) |
@@ -40,9 +41,26 @@ Imprest is published on Gno.land mainnet at the same path as on Onyx, from the s
 | Can a card pay there? | Yes. `params/bank` lists no restricted denoms on gnoland-1, so `Pay` can move ugnot from the owner to a supplier |
 | Which ledger | The paged ledger: about 1,000 to 1,200 bytes of storage per payment line, against 5,606 on the first Onyx realm |
 | Packages it imports | `gno.land/p/nt/avl/v0` and `gno.land/p/nt/ufmt/v0`, both present on gnoland-1 |
-| Read it yourself | The realm's own [rules page](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:rules) on gnoweb. `node web/scripts/verify.mjs <owner> --net mainnet` checks any book once one is open there |
+| Read it yourself | The realm's own [rules page](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:rules) and the [first book](https://gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest:book/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu) on gnoweb. `node web/scripts/verify.mjs g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu --net mainnet` rebuilds that book from the chain |
 
-The site's network switch reads either chain. The public card on the break page stays on Onyx, so a stranger's tries cost nothing real; on mainnet an owner opens a book with Adena exactly as on Onyx.
+### The first book on mainnet
+
+One Adena signature on 2026-12-17 opened a real book on gnoland-1, listed its first supplier and issued its first card. The transaction carries four messages, and the chain ran all four or none.
+
+![Adena showing the four messages, then the submitted transaction](docs/img/mainnet-setup.jpg)
+
+| | |
+|---|---|
+| Transaction | [`918d975b086dc747f80ab43103a35687453643ac3277792ef9d2fa961dc7546c`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=918d975b086dc747f80ab43103a35687453643ac3277792ef9d2fa961dc7546c), block 2,342,304, 06:31:33 UTC, `msg:0, success:true` |
+| Message 1, `/vm.m_call OpenBook` | The book "Kinnoski's Kitchen", owner `g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu` |
+| Message 2, `/vm.m_call AddSupplier` | "Mama Bisi, peppers" at `g1xpqv5yyltxkwm54jdhudrts5jc8spluuxd5k2f`, at most 0.2 GNOT a payment. A second account in the owner's own Adena |
+| Message 3, `/auth.m_create_session` | The card key, made on the phone. The chain holds it as a session of the owner's account: 900000 ugnot every 86,400 seconds, ending 2026-12-31 06:31 UTC, allowed only `vm/exec` on this realm |
+| Message 4, `/vm.m_call RegisterCard` | "Tunde, market runs" at `g1mnux047clqxsdf26f6uz3uqf8enw76wxpxn2am`, issued at block 2,342,304 |
+| What it cost | The wallet went from 41.164134 to 40.091591 GNOT. The realm's own setup test measures 10,642 new bytes, about 1.0642 GNOT of storage deposit, and the rest is the network fee |
+| Read back from the chain | `verify.mjs --net mainnet` holds 10 of 10 at block 2,342,540. `BookJSON` returns the book, the supplier and the card. `TotalsJSON` returns 1 book, 1 card, 0 payments. `auth/accounts/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/sessions` returns the card with its float, period, end date and allowed path |
+| The card key | Made in the phone's browser and kept there. Only its public key went into the transaction, so the owner's wallet never saw it and no one else holds it |
+
+The site's network switch reads either chain. The public card on the break page stays on Onyx, so a stranger's tries cost nothing real. On mainnet the book page offers one panel that does all four steps in one signature, with a card made on the owner's own phone.
 
 ## Screens
 
@@ -257,11 +275,12 @@ Every figure here comes from [proof.md](proof.md), where each line carries its t
 
 | Measure | Onyx (onyx-1) | Mainnet | Read from |
 |---|---|---|---|
-| Card payments that landed | **4**, 0.19 GNOT, all to the listed supplier | realm published, no book yet | proof.md, payments |
-| Break attempts refused | **7 of 7**: 3 by the chain before any fee, 4 by the book | no book yet | proof.md, break attempts |
-| Requests filed for the owner | **1**, waiting on her decision | no book yet | proof.md, requests |
-| Independent checks that held | **10 of 10** at block 1,877,451 | no book yet | proof.md, independent check |
+| Card payments that landed | **4**, 0.19 GNOT, all to the listed supplier | book open with 1 supplier and 1 card, no payment yet | proof.md, payments |
+| Break attempts refused | **7 of 7**: 3 by the chain before any fee, 4 by the book | not run: the public card stays on Onyx | proof.md, break attempts |
+| Requests filed for the owner | **1**, waiting on her decision | 0 | proof.md, requests |
+| Independent checks that held | **10 of 10** at block 1,877,451 | **10 of 10** at block 2,342,540, on the first book | proof.md, independent check |
 | Storage held per payment line | 5,606 bytes (first realm) | about 1,000 to 1,200 bytes (paged ledger) | FINDINGS F3 |
+| Books open | 1, the builder's | 1, Kinnoski's Kitchen, block 2,342,304 | proof.md |
 | People outside the builder using a card | none yet | none yet | proof.md |
 
 ## Check it yourself
@@ -320,7 +339,7 @@ Measured with gno v1.8.1 filetests and confirmed on Onyx, where a 0.05 GNOT paym
 - A card key lives in one phone's browser storage. A lost phone means the owner retires the card and issues a new one.
 - A card asks for a fixed gas budget (25M on Pay) and pays the fee on that budget. Simulating each payment first would let it ask for what it needs.
 - Onyx runs the first realm, which cannot be changed in place. gnoland-1 runs the paged ledger, published on 2026-12-16.
-- No book or card is open on gnoland-1 yet, so the mainnet column of Live numbers is still empty.
+- On gnoland-1 one book, one supplier and one card are open, and no card payment has been made there yet.
 
 ## Tests
 

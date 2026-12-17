@@ -32,7 +32,13 @@ With the first realm, one Pay used 5,005,866 gas on an empty book and 12,215,940
 
 Adena accepts `/auth.m_create_session` and `/vm.m_call` in the same `DoContract` request. Imprest sends both, so the chain session and the realm's card entry appear together or not at all. The owner page test (`web/tests/pages.spec.ts`) asserts the pair and its fields against a stand-in wallet.
 
+## F6. What one mainnet setup costs, measured and then paid
+
+A filetest of the paged realm (gno v1.8.1, `OpenBook` + `AddSupplier` + `RegisterCard` in one run) reports 10,642 new bytes and 2,302,724 gas, so the book page tells the owner to expect about 1.0642 GNOT of storage deposit plus the network fee. The real setup on gnoland-1 (tx `918d975b…546c`, block 2,342,304) moved the owner from 41.164134 to 40.091591 GNOT, 1.072543 GNOT in all, which leaves under 0.01 GNOT for the fee once the measured deposit is taken out. The supplier and card alone account for 4,342 of those bytes, so a second card or supplier costs well under half a GNOT.
+
+The card's session, read back from `auth/accounts/<owner>/sessions`, holds exactly what the page asked for: `spend_limit` 900000ugnot, `spend_period` 86400, `expires_at` 14 days after the block, and one allowed path, `vm/exec:gno.land/r/g1t2tz2fpa4xkmssp9ejdls095x539t0mzy5tmmu/imprest`. Since the storage deposit of each payment line also counts against that float (F3), the 0.9 GNOT a day carries two or three small payments on the paged ledger (about 0.1 GNOT of deposit and 0.03 of fee a line), where the first realm's 0.56 GNOT a line would have allowed one.
+
 ## Open risks
 
-- **Transferable GNOT on mainnet.** Answered on 2026-12-16: `params/bank:p:restricted_denoms` is empty on gnoland-1 at block 2,330,862, so a call that sends ugnot is not refused for the denom. A real card payment on mainnet has not been made yet.
+- **Transferable GNOT on mainnet.** Answered on 2026-12-16: `params/bank:p:restricted_denoms` is empty on gnoland-1 at block 2,330,862, so a call that sends ugnot is not refused for the denom. A real book, supplier and card were set up there on 2026-12-17 (F6); a real card payment on mainnet has not been made yet.
 - **Package approval.** Mainnet and Onyx packages wait for GPAS approval before they run. On gnoland-1 the realm was published at block 2,330,777, passed GPAS at 17:58 UTC and answered reads at block 2,331,726, 19:00 UTC the same day.
