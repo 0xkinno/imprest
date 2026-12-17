@@ -167,7 +167,29 @@ export default function BookPage() {
       )}
 
       {book === undefined && !loadErr && <p className="text-ink-faint">Reading the book…</p>}
-      {owner === DEMO_OWNER && (book === null || (book && book.cards.length === 0)) && (
+      {net === "mainnet" && owner === DEMO_OWNER && (book === null || (book && book.cards.length === 0)) && (
+        <MainnetSetup
+          busy={busy}
+          owner={owner}
+          opened={!!book}
+          listed={book?.suppliers.map((x) => x.addr) ?? []}
+          onSetUp={(o) =>
+            act("Set up the mainnet book", async () => {
+              const r = await wallet.setUpDemo(net, {
+                owner,
+                bookName: o.bookName,
+                openBook: book === null,
+                listSupplier: !book?.suppliers.some((x) => x.addr === o.supplier.addr),
+                supplier: o.supplier,
+                card: o.card,
+              });
+              saveCode(net, owner, o.card.addr, o.code);
+              return r;
+            })
+          }
+        />
+      )}
+      {net === "onyx" && owner === DEMO_OWNER && (book === null || (book && book.cards.length === 0)) && (
         <DemoSetup
           busy={busy}
           opened={!!book}
@@ -260,6 +282,90 @@ function DemoSetup({ busy, opened, onSetUp }: { busy: string | null; opened: boo
       </p>
       <Button disabled={!card} busy={busy === "Set up the demo book"} onClick={() => card && onSetUp(card)}>
         Set up the demo in one signature
+      </Button>
+    </Panel>
+  );
+}
+
+// Mainnet: the same one signature, but nothing about it is public. The card
+// key is made on the staff phone and stays there; the supplier is an address
+// the owner names, such as a second account in their own Adena. The float and
+// the ceiling are kept small because the GNOT is real.
+const MAINNET = { capUgnot: 200_000, dailyUgnot: 900_000, days: 14, label: "Tunde, market runs" };
+// Measured with gno v1.8.1 filetests on the paged ledger: opening a book keeps
+// about 6,300 bytes, one supplier and one card about 4,340 more.
+const SETUP_BYTES = 10_642;
+
+function MainnetSetup({
+  busy,
+  owner,
+  opened,
+  listed,
+  onSetUp,
+}: {
+  busy: string | null;
+  owner: string;
+  opened: boolean;
+  listed: string[];
+  onSetUp: (o: {
+    bookName: string;
+    code: string;
+    supplier: { addr: string; name: string; capUgnot: number };
+    card: { addr: string; pub33: Uint8Array; label: string; dailyUgnot: number; days: number };
+  }) => void;
+}) {
+  const [bookName, setBookName] = useState("Kinnoski's Kitchen");
+  const [supAddr, setSupAddr] = useState(listed[0] ?? "");
+  const [supName, setSupName] = useState("Mama Bisi, peppers");
+  const [code, setCode] = useState("");
+  const pub = codeToPub(code);
+  const cardAddr = pub ? addressOfPub(pub) : "";
+  const sup = supAddr.trim();
+  const supOk = isAddress(sup) && sup !== owner && sup !== cardAddr;
+  const ok = !!pub && supOk && bookName.trim().length >= 1 && supName.trim().length >= 1;
+  return (
+    <Panel title="Set up your mainnet book in one signature" className="mb-8 max-w-2xl ring-2 ring-brass/60">
+      <p className="mb-4 text-ink-soft">
+        One signature {opened ? "finishes your book: it" : "opens your book,"} lists one supplier with a {gnot(MAINNET.capUgnot)} GNOT ceiling, and
+        issues one card with a {gnot(MAINNET.dailyUgnot)} GNOT daily float for {MAINNET.days} days. The card&apos;s key stays on the phone
+        that made it.
+      </p>
+      <div className="grid gap-4">
+        {!opened && (
+          <Field label="Book name">
+            <input className={inputCls} value={bookName} maxLength={48} onChange={(e) => setBookName(e.target.value)} />
+          </Field>
+        )}
+        <Field label="Supplier address (a second account in your own Adena works)">
+          <input className={`${inputCls} font-mono`} value={supAddr} onChange={(e) => setSupAddr(e.target.value)} placeholder="g1…" />
+        </Field>
+        <Field label="Supplier name">
+          <input className={inputCls} value={supName} maxLength={48} onChange={(e) => setSupName(e.target.value)} />
+        </Field>
+        <Field label="Card code from the staff phone">
+          <input className={`${inputCls} font-mono`} value={code} onChange={(e) => setCode(e.target.value)} placeholder="02… or 03…" />
+        </Field>
+        {cardAddr && <p className="font-mono text-xs text-ink-soft">card {cardAddr}</p>}
+        {sup && !supOk && <p className="text-sm text-refused">Use a g1 address that is not this wallet and not the card.</p>}
+      </div>
+      <p className="mt-4 text-sm text-ink-soft">
+        It keeps about {gnot(SETUP_BYTES * 100)} GNOT as the chain&apos;s storage deposit, plus a small network fee that Adena shows before you approve.
+      </p>
+      <Button
+        className="mt-5"
+        disabled={!ok}
+        busy={busy === "Set up the mainnet book"}
+        onClick={() =>
+          pub &&
+          onSetUp({
+            bookName: bookName.trim(),
+            code: code.trim().toLowerCase(),
+            supplier: { addr: sup, name: supName.trim(), capUgnot: MAINNET.capUgnot },
+            card: { addr: cardAddr, pub33: pub, label: MAINNET.label, dailyUgnot: MAINNET.dailyUgnot, days: MAINNET.days },
+          })
+        }
+      >
+        Set up in one signature
       </Button>
     </Panel>
   );
